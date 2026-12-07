@@ -1,0 +1,129 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../app/**/*.php';
+
+/*
+|--------------------------------------------------------------------------
+| Token Design System PASSETRA (Tugas 5 + Prototipe SVG) — nama berbasis PERAN
+|--------------------------------------------------------------------------
+| Semua pasangan teks–latar lolos WCAG 2.2 AA. #ED1B24 (merah logo) hanya
+| dekoratif. Font Inter dibundel lokal (tanpa internet).
+*/
+@theme {
+    --font-sans: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'SFMono-Regular', monospace;
+
+    --color-merek: #ED1B24;
+
+    --color-aksi: #B61B23;            /* utama-700 */
+    --color-aksi-tekan: #931A20;      /* utama-800 */
+    --color-aksi-lembut: #FDE7E8;     /* utama-100 */
+    --color-sorot: #FFF2F3;           /* utama-50 */
+
+    --color-teks: #111827;
+    --color-teks-sekunder: #4B5563;
+    --color-teks-redup: #666F7A;
+    --color-garis-isian: #858D99;     /* garis kontrol (3:1) */
+    --color-garis: #F0F1F3;           /* pemisah kartu & baris (prototipe) */
+    --color-garis-tegas: #E5E7EB;
+    --color-latar: #F5F6F8;
+    --color-latar-tabel: #F9FAFB;
+    --color-permukaan: #FFFFFF;
+
+    --color-berhasil: #15803D;
+    --color-berhasil-latar: #DCFCE7;
+    --color-peringatan: #B45309;
+    --color-peringatan-latar: #FEF3C7;
+    --color-bahaya: #B61B23;
+    --color-bahaya-latar: #FEE2E2;
+    --color-informasi: #1D4ED8;
+    --color-informasi-latar: #DBEAFE;
+    --color-netral: #4B5563;
+    --color-netral-latar: #F0F1F3;
+
+    --color-fokus: #1D4ED8;
+
+    --radius-kartu: 1rem;
+}
+
+@layer base {
+    html {
+        color: var(--color-teks);
+        background-color: var(--color-latar);
+        font-size: 16px;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-fokus);
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    .angka {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer components {
+    /* Tombol: target sentuh minimal 44 × 44 px */
+    .tombol-utama,
+    .tombol-sekunder,
+    .tombol-bahaya,
+    .tombol-teks {
+        @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold
+            transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .tombol-utama {
+        @apply bg-aksi text-white shadow-sm hover:bg-aksi-tekan;
+    }
+    .tombol-sekunder {
+        @apply border border-garis-tegas bg-permukaan text-teks hover:border-garis-isian hover:bg-latar-tabel;
+    }
+    .tombol-bahaya {
+        @apply border border-aksi bg-permukaan text-aksi hover:bg-sorot;
+    }
+    .tombol-teks {
+        @apply px-2 text-aksi underline-offset-4 hover:underline;
+    }
+
+    /* Isian */
+    .isian {
+        @apply block min-h-11 w-full rounded-lg border border-garis-isian bg-permukaan px-3 text-sm text-teks
+            placeholder:text-teks-redup;
+    }
+    .isian[aria-invalid='true'] {
+        @apply border-2 border-bahaya bg-sorot;
+    }
+    .isian-aktif {
+        @apply border-2 border-aksi bg-sorot font-semibold text-aksi;
+    }
+    .label {
+        @apply mb-1.5 block text-xs font-semibold text-teks;
+    }
+
+    .kartu {
+        @apply rounded-2xl border border-garis bg-permukaan shadow-[0_1px_2px_rgba(17,24,39,0.04)];
+    }
+
+    .tautan {
+        @apply font-semibold text-aksi underline-offset-4 hover:underline;
+    }
+
+    /* Kepala tabel bergaya prototipe */
+    .kepala-tabel th {
+        @apply bg-latar-tabel text-[11px] font-semibold tracking-wider text-teks-redup uppercase;
+    }
+
+    .kode {
+        @apply font-mono text-[13px] font-semibold;
+    }
+}

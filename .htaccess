@@ -1,0 +1,15 @@
+# PASSETRA — pengaman bila folder proyek berada di dalam htdocs.
+# Hanya isi folder public/ yang boleh diakses dari browser. Berkas lain
+# (.env, composer.json, storage, vendor, dll.) ditolak (403).
+# Cara pasang yang dianjurkan tetap: DocumentRoot/VirtualHost diarahkan
+# langsung ke folder public/ (lihat petunjuk pemasangan).
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^public(/|$) - [L]
+    RewriteRule ^ - [F]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

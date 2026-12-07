@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\JenisJurnal;
+use App\Models\Concerns\MencatatAktivitas;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
+
+/**
+ * Penyusutan garis lurus satu aset untuk satu periode (YYYY-MM).
+ * Unique (aset_id, periode): satu periode tidak dapat disusutkan dua kali.
+ */
+class Penyusutan extends Model
+{
+    use HasFactory, MencatatAktivitas;
+
+    protected $table = 'penyusutan';
+
+    protected $fillable = [
+        'aset_id',
+        'periode',
+        'tanggal',
+        'nilai',
+        'akumulasi_sebelum',
+        'akumulasi_sesudah',
+        'nilai_buku_sesudah',
+        'dijalankan_oleh',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal' => 'date',
+            'nilai' => 'decimal:2',
+            'akumulasi_sebelum' => 'decimal:2',
+            'akumulasi_sesudah' => 'decimal:2',
+            'nilai_buku_sesudah' => 'decimal:2',
+        ];
+    }
+
+    public function aset(): BelongsTo
+    {
+        return $this->belongsTo(Aset::class);
+    }
+
+    public function dijalankanOleh(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dijalankan_oleh');
+    }
+
+    public function jurnal(): MorphOne
+    {
+        return $this->morphOne(Jurnal::class, 'sumber')->where('jenis', JenisJurnal::Penyusutan->value);
+    }
+
+    public function scopePeriode(Builder $query, string $periode): Builder
+    {
+        return $query->where('periode', $periode);
+    }
+
+    public function scopeAntaraPeriode(Builder $query, ?string $dari, ?string $sampai): Builder
+    {
+        return $query
+            ->when($dari, fn (Builder $q) => $q->where('periode', '>=', $dari))
+            ->when($sampai, fn (Builder $q) => $q->where('periode', '<=', $sampai));
+    }
+
+    /** Validasi format periode YYYY-MM. */
+    public static function periodeSah(string $periode): bool
+    {
+        return (bool) preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periode);
+    }
+}
