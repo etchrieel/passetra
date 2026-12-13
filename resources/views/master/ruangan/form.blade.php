@@ -8,7 +8,8 @@
 
         <x-kartu judul="Data ruangan">
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <x-isian.teks nama="kode" label="Kode ruangan" :nilai="$ruangan->kode" wajib />
+                <x-isian.teks nama="kode" label="Kode ruangan" :nilai="$ruangan->kode" wajib
+                              petunjuk="Sesuai label di pintu ruangan, tidak boleh sama dengan ruangan lain, maksimal 30 karakter. Contoh: R-101." />
                 <x-isian.teks nama="nama" label="Nama ruangan" :nilai="$ruangan->nama" wajib />
                 <x-isian.teks nama="gedung" label="Gedung" wajib :nilai="$ruangan->gedung" />
                 <x-isian.teks nama="lantai" label="Lantai" wajib :nilai="$ruangan->lantai" />

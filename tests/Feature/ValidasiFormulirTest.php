@@ -200,6 +200,19 @@ class ValidasiFormulirTest extends TestCase
             ->assertDontSee('data-popup="gagal"', false);
     }
 
+    public function test_isian_kata_sandi_punya_tombol_lihat(): void
+    {
+        $this->app['auth']->forgetGuards(); // siapkanDataUji() sudah masuk sebagai Sarpras
+        $html = $this->get(route('login'))->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'aria-label="Tampilkan password"'));
+        $this->assertMatchesRegularExpression('/id="isian-password"\s+name="password"\s+type="password"/', $html);
+
+        $html = $this->actingAs($this->sarpras)->withSession(['_old_input' => ['password_lama' => 'rahasia-uji']])
+            ->get('/ganti-kata-sandi')->assertOk()->getContent();
+        $this->assertSame(3, substr_count($html, 'aria-label="Tampilkan '));
+        $this->assertStringNotContainsString('rahasia-uji', $html);
+    }
+
     public function test_formulir_yang_diubah_menampilkan_tanda_wajib(): void
     {
         $this->actingAs($this->sarpras);

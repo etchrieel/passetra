@@ -127,3 +127,9 @@
         @apply font-mono text-[13px] font-semibold;
     }
 }
+
+/* Edge punya tombol mata bawaan; disembunyikan agar tidak dobel dengan tombol di isian kata sandi. */
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}
