@@ -10,9 +10,9 @@
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <x-isian.teks nama="kode" label="Kode ruangan" :nilai="$ruangan->kode" wajib />
                 <x-isian.teks nama="nama" label="Nama ruangan" :nilai="$ruangan->nama" wajib />
-                <x-isian.teks nama="gedung" label="Gedung" :nilai="$ruangan->gedung" />
-                <x-isian.teks nama="lantai" label="Lantai" :nilai="$ruangan->lantai" />
-                <x-isian.teks nama="penanggung_jawab" label="Penanggung jawab" class="md:col-span-2" :nilai="$ruangan->penanggung_jawab" petunjuk="Teks bebas, mis. nama wali kelas atau kepala laboratorium." />
+                <x-isian.teks nama="gedung" label="Gedung" wajib :nilai="$ruangan->gedung" />
+                <x-isian.teks nama="lantai" label="Lantai" wajib :nilai="$ruangan->lantai" />
+                <x-isian.teks nama="penanggung_jawab" label="Penanggung jawab" wajib class="md:col-span-2" :nilai="$ruangan->penanggung_jawab" petunjuk="Teks bebas, mis. nama wali kelas atau kepala laboratorium." />
                 <x-isian.area nama="keterangan" label="Keterangan" :nilai="$ruangan->keterangan" />
                 <x-isian.centang nama="aktif" label="Ruangan aktif" :nilai="$ruangan->aktif ?? true" />
             </div>

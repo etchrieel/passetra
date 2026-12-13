@@ -59,6 +59,15 @@ class Akun extends Model
         return $query->where('tipe', $tipe instanceof TipeAkun ? $tipe->value : $tipe);
     }
 
+    /** Akun yang cocok untuk kolom akun kategori aset (lihat KategoriAset::JENIS_AKUN). */
+    public function scopeUntukKolomKategori(Builder $query, string $kolom): Builder
+    {
+        [$tipe, $saldoNormal] = KategoriAset::JENIS_AKUN[$kolom];
+
+        return $query->where('tipe', $tipe->value)
+            ->when($saldoNormal, fn (Builder $q) => $q->where('saldo_normal', $saldoNormal->value));
+    }
+
     /** Teks "kode — nama" untuk pilihan dan laporan. */
     public function getLabelAttribute(): string
     {

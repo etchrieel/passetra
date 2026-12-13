@@ -31,8 +31,8 @@ class PeminjamRequest extends PermintaanForm
             ],
             'nama' => ['required', 'string', 'max:150'],
             'kelas' => [Rule::requiredIf($siswa), 'nullable', 'string', 'max:20'],
-            'jabatan_atau_unit' => ['nullable', 'string', 'max:150'],
-            'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
+            'jabatan_atau_unit' => [Rule::requiredIf(! $siswa), 'nullable', 'string', 'max:150'],
+            'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
             'keterangan' => ['nullable', 'string', 'max:1000'],
             'aktif' => ['boolean'],
         ];
@@ -45,7 +45,7 @@ class PeminjamRequest extends PermintaanForm
         return [
             'jenis' => 'jenis peminjam',
             'nomor_induk' => $jenis ? $jenis->labelNomorInduk() : 'nomor induk',
-            'nama' => 'nama peminjam',
+            'nama' => 'nama lengkap',
             'kelas' => 'kelas',
             'jabatan_atau_unit' => 'jabatan/unit',
             'no_hp' => 'nomor HP',
@@ -57,6 +57,7 @@ class PeminjamRequest extends PermintaanForm
         return [
             'kelas.required' => 'Kelas wajib diisi untuk siswa. Isi kelas, mis. "X A".',
             'nomor_induk.unique' => ':Attribute ":input" sudah terdaftar untuk jenis peminjam ini. Periksa apakah peminjam sudah ada di daftar.',
+            'jabatan_atau_unit.required' => 'Jabatan/unit wajib diisi untuk guru dan tenaga kependidikan. Isi jabatan/unit, mis. "Wali Kelas" atau "Tata Usaha".',
             'no_hp.regex' => 'Nomor HP hanya boleh berisi angka, spasi, +, atau -. Contoh: 0812 3456 7890.',
         ];
     }
@@ -67,6 +68,8 @@ class PeminjamRequest extends PermintaanForm
 
         if ($this->input('jenis') !== JenisPeminjam::Siswa->value) {
             $this->merge(['kelas' => null]);
+        } else {
+            $this->merge(['jabatan_atau_unit' => null]);
         }
     }
 }

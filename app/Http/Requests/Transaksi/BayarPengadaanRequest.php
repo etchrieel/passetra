@@ -15,7 +15,7 @@ class BayarPengadaanRequest extends PermintaanForm
     {
         return [
             'tanggal_dibayar' => ['required', 'date', 'before_or_equal:today'],
-            'nomor_bukti_bayar' => ['nullable', 'string', 'max:100'],
+            'nomor_bukti_bayar' => ['required', 'string', 'max:100'],
         ];
     }
 

@@ -20,7 +20,7 @@ class PerbaikanRequest extends PermintaanForm
         return [
             'aset_id' => ['required', 'integer', Rule::exists('aset', 'id')],
             'tanggal_lapor' => ['required', 'date', 'before_or_equal:today'],
-            'pelapor' => ['nullable', 'string', 'max:150'],
+            'pelapor' => ['required', 'string', 'max:150'],
             'keluhan' => ['required', 'string', 'max:2000'],
         ];
     }
@@ -31,6 +31,7 @@ class PerbaikanRequest extends PermintaanForm
             'aset_id' => 'aset',
             'tanggal_lapor' => 'tanggal lapor',
             'keluhan' => 'keluhan/kerusakan',
+            'pelapor' => 'pelapor',
         ];
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\SaldoNormal;
+use App\Enums\TipeAkun;
 use App\Models\Concerns\BisaDicari;
 use App\Models\Concerns\MencatatAktivitas;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,6 +27,22 @@ class KategoriAset extends Model
         'akun_beban_penyusutan_id' => 'akun beban penyusutan',
         'akun_beban_pemeliharaan_id' => 'akun beban pemeliharaan dan perbaikan',
         'akun_kerugian_penghapusan_id' => 'akun kerugian penghapusan aset',
+    ];
+
+    /**
+     * Jenis akun yang boleh dipilih per kolom: [tipe akun, saldo normal].
+     * Aset tetap = aset bersaldo normal debit; akumulasi penyusutan = akun
+     * kontra aset (aset bersaldo normal kredit). Saldo normal null = bebas.
+     *
+     * Catatan: COA belum punya subtipe, sehingga akun kas/bank (juga aset
+     * bersaldo debit) masih ikut tampil sebagai pilihan akun aset tetap.
+     */
+    public const JENIS_AKUN = [
+        'akun_aset_id' => [TipeAkun::Aset, SaldoNormal::Debit],
+        'akun_akumulasi_id' => [TipeAkun::Aset, SaldoNormal::Kredit],
+        'akun_beban_penyusutan_id' => [TipeAkun::Beban, null],
+        'akun_beban_pemeliharaan_id' => [TipeAkun::Beban, null],
+        'akun_kerugian_penghapusan_id' => [TipeAkun::Beban, null],
     ];
 
     protected $fillable = [

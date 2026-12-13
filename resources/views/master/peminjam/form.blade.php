@@ -40,12 +40,12 @@
                 <x-isian.teks nama="nama" label="Nama lengkap" :nilai="$peminjam->nama" wajib />
 
                 <div x-show="jenis === 'siswa'">
-                    <x-isian.teks nama="kelas" label="Kelas" :nilai="$peminjam->kelas" petunjuk="Wajib untuk siswa, mis. X A." />
+                    <x-isian.teks nama="kelas" label="Kelas" wajib :nilai="$peminjam->kelas" petunjuk="Wajib untuk siswa, mis. X A." />
                 </div>
                 <div x-show="jenis !== 'siswa'" x-cloak>
-                    <x-isian.teks nama="jabatan_atau_unit" label="Jabatan / unit" :nilai="$peminjam->jabatan_atau_unit" petunjuk="Mis. Wali Kelas, Tata Usaha." />
+                    <x-isian.teks nama="jabatan_atau_unit" label="Jabatan / unit" wajib :nilai="$peminjam->jabatan_atau_unit" petunjuk="Mis. Wali Kelas, Tata Usaha." />
                 </div>
-                <x-isian.teks nama="no_hp" label="Nomor HP" tipe="tel" :nilai="$peminjam->no_hp" />
+                <x-isian.teks nama="no_hp" label="Nomor HP" wajib petunjuk="Angka, spasi, +, atau -. Contoh: 0812 3456 7890." tipe="tel" :nilai="$peminjam->no_hp" />
                 <x-isian.area nama="keterangan" label="Keterangan" :nilai="$peminjam->keterangan" />
                 <x-isian.centang nama="aktif" label="Peminjam aktif" :nilai="$peminjam->aktif ?? true"
                                  petunjuk="Nonaktifkan siswa yang lulus/pindah atau pegawai yang tidak bertugas lagi." />

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Transaksi;
 
 use App\Http\Requests\PermintaanForm;
+use App\Models\KategoriAset;
 use App\Models\Pengadaan;
 use App\Support\Uang;
 use Illuminate\Validation\Rule;
@@ -33,14 +34,14 @@ class PengadaanRequest extends PermintaanForm
 
             'baris' => ['required', 'array', 'min:1', 'max:100'],
             'baris.*.kategori_aset_id' => ['required', 'integer', Rule::exists('kategori_aset', 'id')->where('aktif', true)],
-            'baris.*.ruangan_id' => ['nullable', 'integer', Rule::exists('ruangan', 'id')],
+            'baris.*.ruangan_id' => ['required', 'integer', Rule::exists('ruangan', 'id')],
             'baris.*.nama_barang' => ['required', 'string', 'max:150'],
             'baris.*.merek' => ['nullable', 'string', 'max:100'],
             'baris.*.spesifikasi' => ['nullable', 'string', 'max:1000'],
             'baris.*.jumlah' => ['required', 'integer', 'min:1', 'max:1000'],
             'baris.*.harga_satuan' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'baris.*.umur_ekonomis_bulan' => ['nullable', 'integer', 'min:1', 'max:1200'],
-            'baris.*.nilai_residu_satuan' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'baris.*.nilai_residu_satuan' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
         ];
     }
 
@@ -49,8 +50,17 @@ class PengadaanRequest extends PermintaanForm
         return [
             function (Validator $validator) {
                 $totalSen = 0;
+                $disusutkan = KategoriAset::query()->where('disusutkan', true)->pluck('id')->all();
 
                 foreach ((array) $this->input('baris', []) as $i => $baris) {
+                    // Umur ekonomis wajib bila kategori disusutkan (terisi otomatis dari kategori).
+                    if (in_array((int) ($baris['kategori_aset_id'] ?? 0), $disusutkan, true)
+                        && blank($baris['umur_ekonomis_bulan'] ?? null)) {
+                        $validator->errors()->add(
+                            "baris.{$i}.umur_ekonomis_bulan",
+                            'Umur ekonomis baris '.($i + 1).' wajib diisi karena kategorinya disusutkan. Isi dalam bulan, mis. 48.'
+                        );
+                    }
                     $hargaSen = Uang::keSen($baris['harga_satuan'] ?? 0);
                     if (Uang::keSen($baris['nilai_residu_satuan'] ?? 0) > $hargaSen) {
                         $validator->errors()->add(
@@ -104,6 +114,9 @@ class PengadaanRequest extends PermintaanForm
             'baris.required' => 'Belum ada baris barang. Tambahkan minimal satu barang.',
             'baris.min' => 'Belum ada baris barang. Tambahkan minimal satu barang.',
             'baris.*.harga_satuan.gt' => 'Harga satuan baris :position harus lebih dari 0. Isi harga per unit dalam rupiah.',
+            'baris.*.umur_ekonomis_bulan.min' => 'Umur ekonomis baris :position minimal 1 bulan.',
+            'baris.*.ruangan_id.required' => 'Ruangan tujuan baris :position wajib dipilih. Buka "Rincian" pada baris itu lalu pilih ruangan.',
+            'baris.*.nilai_residu_satuan.required' => 'Nilai residu baris :position wajib diisi. Isi 0 bila tidak ada nilai sisa.',
             'baris.*.jumlah.min' => 'Jumlah baris :position minimal 1. Isi banyaknya unit barang yang sama.',
         ];
     }

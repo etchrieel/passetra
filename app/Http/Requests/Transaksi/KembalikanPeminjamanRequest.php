@@ -17,7 +17,7 @@ class KembalikanPeminjamanRequest extends PermintaanForm
     {
         return [
             // kondisi[<peminjaman_detail.id>] = baik | rusak_ringan | rusak_berat
-            'kondisi' => ['nullable', 'array'],
+            'kondisi' => ['required', 'array', 'min:1'],
             'kondisi.*' => ['required', Rule::enum(KondisiAset::class)],
             'catatan_pengembalian' => ['nullable', 'string', 'max:2000'],
         ];
@@ -26,6 +26,7 @@ class KembalikanPeminjamanRequest extends PermintaanForm
     public function attributes(): array
     {
         return [
+            'kondisi' => 'kondisi saat kembali',
             'kondisi.*' => 'kondisi saat kembali',
             'catatan_pengembalian' => 'catatan pengembalian',
         ];

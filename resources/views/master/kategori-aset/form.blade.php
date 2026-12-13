@@ -1,12 +1,12 @@
 @php
     $baru = ! $kategori->exists;
-    $opsiAkun = $pilihanAkun->pluck('label', 'id')->all();
+    $opsiAkun = collect($pilihanAkun)->map(fn ($daftar) => $daftar->pluck('label', 'id')->all());
     $petunjukAkun = [
-        'akun_aset_id' => 'Didebit saat pengadaan dibayar; dikredit saat aset dihapus.',
-        'akun_akumulasi_id' => 'Dikredit setiap penyusutan bulanan.',
-        'akun_beban_penyusutan_id' => 'Didebit setiap penyusutan bulanan.',
-        'akun_beban_pemeliharaan_id' => 'Didebit saat biaya perbaikan dicatat. Bila kosong, jurnal perbaikan disimpan sebagai Draf.',
-        'akun_kerugian_penghapusan_id' => 'Didebit sebesar nilai buku saat aset dihapus.',
+        'akun_aset_id' => 'Pilihan: akun bertipe Aset bersaldo normal Debit. Didebit saat pengadaan dibayar; dikredit saat aset dihapus.',
+        'akun_akumulasi_id' => 'Pilihan: akun bertipe Aset bersaldo normal Kredit (kontra aset). Dikredit setiap penyusutan bulanan.',
+        'akun_beban_penyusutan_id' => 'Pilihan: akun bertipe Beban. Didebit setiap penyusutan bulanan.',
+        'akun_beban_pemeliharaan_id' => 'Pilihan: akun bertipe Beban. Didebit saat biaya perbaikan dicatat. Bila kosong, jurnal perbaikan disimpan sebagai Draf.',
+        'akun_kerugian_penghapusan_id' => 'Pilihan: akun bertipe Beban. Didebit sebesar nilai buku saat aset dihapus.',
     ];
 @endphp
 
@@ -32,7 +32,7 @@
                     <p class="mt-1 text-xs text-teks-redup">Hilangkan centang untuk aset yang tidak disusutkan, mis. tanah.</p>
                 </div>
                 <div x-show="disusutkan">
-                    <x-isian.teks nama="umur_ekonomis_bulan" label="Umur ekonomis default (bulan)" tipe="number" min="1" :nilai="$kategori->umur_ekonomis_bulan"
+                    <x-isian.teks nama="umur_ekonomis_bulan" label="Umur ekonomis default (bulan)" wajib tipe="number" min="1" :nilai="$kategori->umur_ekonomis_bulan"
                                   petunjuk="Contoh: 48 = 4 tahun, 96 = 8 tahun." />
                 </div>
                 <x-isian.area nama="keterangan" label="Keterangan" :nilai="$kategori->keterangan" />
@@ -41,14 +41,14 @@
         </x-kartu>
 
         <x-kartu judul="Akun jurnal otomatis" keterangan="Semua boleh dikosongkan saat awal. Jurnal yang membutuhkan akun kosong akan ditolak (atau Draf untuk perbaikan) dengan pesan yang menyebut akun mana yang harus diisi.">
-            @if ($opsiAkun === [])
+            @if ($opsiAkun->flatten()->isEmpty())
                 <p class="rounded-md bg-peringatan-latar px-4 py-3 text-sm text-peringatan">
                     Belum ada akun aktif. Tambahkan akun di <a href="{{ route('master.akun.index') }}" class="font-semibold underline">Master data → Akun (COA)</a> terlebih dahulu.
                 </p>
             @endif
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 @foreach (\App\Models\KategoriAset::KOLOM_AKUN as $kolom => $label)
-                    <x-isian.pilihan :nama="$kolom" :label="ucfirst($label)" :pilihan="$opsiAkun" :nilai="$kategori->{$kolom}"
+                    <x-isian.pilihan :nama="$kolom" :label="ucfirst($label)" :pilihan="$opsiAkun[$kolom]" :nilai="$kategori->{$kolom}"
                                      kosong="— Belum diatur —" :petunjuk="$petunjukAkun[$kolom]" />
                 @endforeach
             </div>

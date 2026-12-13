@@ -91,6 +91,9 @@ class ImporTest extends TestCase
         $data = [
             'nama' => 'Meja Fiktif',
             'kategori_aset_id' => $this->kategoriLengkap->id,
+            'ruangan_id' => $this->ruangan->id,
+            'sumber_dana_id' => $this->sumberDana->id,
+            'nilai_residu' => 0,
             'nilai_perolehan' => 1200000,
             'kondisi' => 'baik',
             'kelompok_penyusutan' => 'kelompok_1',
@@ -119,6 +122,9 @@ class ImporTest extends TestCase
             ->post(route('master.aset.store'), [
                 'nama' => 'Laptop Fiktif',
                 'kategori_aset_id' => $this->kategoriLengkap->id,
+                'ruangan_id' => $this->ruangan->id,
+                'sumber_dana_id' => $this->sumberDana->id,
+                'nilai_residu' => 0,
                 'tanggal_perolehan' => $perolehan->toDateString(),
                 'nilai_perolehan' => 4800000,
                 'kondisi' => 'baik',
@@ -140,6 +146,9 @@ class ImporTest extends TestCase
             ->post(route('master.aset.store'), [
                 'nama' => 'Meja Fiktif',
                 'kategori_aset_id' => $this->kategoriLengkap->id,
+                'ruangan_id' => $this->ruangan->id,
+                'sumber_dana_id' => $this->sumberDana->id,
+                'nilai_residu' => 0,
                 'tanggal_perolehan' => now()->subYear()->toDateString(),
                 'nilai_perolehan' => 1000000,
                 'kondisi' => 'baik',

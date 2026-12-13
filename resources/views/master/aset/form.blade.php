@@ -90,7 +90,7 @@
                                      :nilai="$aset->kategori_aset_id" wajib x-model="kategori" />
                 @endif
                 <x-isian.pilihan nama="ruangan_id" label="Ruangan" :pilihan="$pilihanRuangan->pluck('nama', 'id')->all()"
-                                 :nilai="$aset->ruangan_id" kosong="— Belum ditempatkan —" />
+                                 :nilai="$aset->ruangan_id" kosong="— Pilih ruangan —" wajib />
                 <x-isian.pilihan nama="kondisi" label="Kondisi" :pilihan="$pilihanKondisi" :nilai="$aset->kondisi" :kosong="null" wajib />
                 <x-isian.teks nama="merek" label="Merek" :nilai="$aset->merek" />
                 <x-isian.teks nama="nomor_seri" label="Nomor seri" :nilai="$aset->nomor_seri" />
@@ -119,9 +119,9 @@
                 <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
                     <x-isian.teks nama="tanggal_perolehan" label="Tanggal perolehan" tipe="date" :nilai="$aset->tanggal_perolehan" wajib x-model="tanggal" />
                     <x-isian.pilihan nama="sumber_dana_id" label="Sumber dana perolehan" :pilihan="$pilihanSumberDana->pluck('nama', 'id')->all()"
-                                     :nilai="$aset->sumber_dana_id" kosong="— Tidak diketahui —" />
+                                     :nilai="$aset->sumber_dana_id" kosong="— Pilih sumber dana —" wajib />
                     <x-isian.teks nama="nilai_perolehan" label="Nilai perolehan" tipe="number" step="0.01" min="0" awalan="Rp" :nilai="$aset->nilai_perolehan" wajib x-model="nilai" />
-                    <x-isian.teks nama="nilai_residu" label="Nilai residu" tipe="number" step="0.01" min="0" awalan="Rp" :nilai="$aset->nilai_residu" x-model="residu"
+                    <x-isian.teks nama="nilai_residu" label="Nilai residu" wajib tipe="number" step="0.01" min="0" awalan="Rp" :nilai="$aset->nilai_residu" x-model="residu"
                                   petunjuk="Perkiraan nilai sisa di akhir masa manfaat; isi 0 bila tidak ada." />
                     {{-- Kategori penyusutan: menentukan masa manfaat & tarif garis lurus. --}}
                     <div>

@@ -190,7 +190,7 @@
                   x-data @submit.prevent="$dispatch('konfirmasi', { pesan: 'Tandai pengadaan sudah dibayar dan bentuk jurnal?', form: $el })">
                 @csrf
                 <x-isian.teks nama="tanggal_dibayar" label="Tanggal dibayar" tipe="date" :nilai="now()->toDateString()" wajib />
-                <x-isian.teks nama="nomor_bukti_bayar" label="Nomor bukti bayar" />
+                <x-isian.teks nama="nomor_bukti_bayar" label="Nomor bukti bayar" wajib petunjuk="Nomor kuitansi/nota/bukti transfer, mis. INV/2026/118." />
                 <div class="flex items-end">
                     <button type="submit" class="tombol-utama"><x-ikon nama="banknotes" class="h-5 w-5" /> Tandai sudah dibayar</button>
                 </div>

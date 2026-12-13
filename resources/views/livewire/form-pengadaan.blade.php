@@ -117,10 +117,10 @@
                         <thead class="kepala-tabel border-y border-garis text-left">
                             <tr>
                                 <th scope="col" class="w-8 pl-5 pr-1 py-2.5">No</th>
-                                <th scope="col" class="px-2 py-2.5">Nama aset</th>
-                                <th scope="col" class="px-2 py-2.5">Kategori</th>
-                                <th scope="col" class="w-28 px-2 py-2.5">Jumlah</th>
-                                <th scope="col" class="w-36 px-2 py-2.5">Harga satuan</th>
+                                <th scope="col" class="px-2 py-2.5">Nama aset <span class="text-bahaya" aria-hidden="true">*</span></th>
+                                <th scope="col" class="px-2 py-2.5">Kategori <span class="text-bahaya" aria-hidden="true">*</span></th>
+                                <th scope="col" class="w-28 px-2 py-2.5">Jumlah <span class="text-bahaya" aria-hidden="true">*</span></th>
+                                <th scope="col" class="w-36 px-2 py-2.5">Harga satuan <span class="text-bahaya" aria-hidden="true">*</span></th>
                                 <th scope="col" class="w-28 px-2 py-2.5 text-right">Subtotal (Rp)</th>
                                 <th scope="col" class="w-12 px-2 py-2.5"><span class="sr-only">Hapus</span></th>
                             </tr>
@@ -132,13 +132,13 @@
                                     <td class="pl-5 pr-1 py-3 pt-5 text-teks-sekunder angka">{{ $n }}</td>
                                     <td class="px-2 py-3">
                                         <label for="baris-{{ $i }}-nama" class="sr-only">Nama aset baris {{ $n }}</label>
-                                        <input id="baris-{{ $i }}-nama" name="baris[{{ $i }}][nama_barang]" wire:model="baris.{{ $i }}.nama_barang" class="isian" placeholder="Nama barang"
+                                        <input id="baris-{{ $i }}-nama" name="baris[{{ $i }}][nama_barang]" wire:model="baris.{{ $i }}.nama_barang" class="isian" required placeholder="Nama barang"
                                                aria-invalid="{{ $errors->has("baris.$i.nama_barang") ? 'true' : 'false' }}">
                                         <x-isian.galat :kunci="'baris.'.$i.'.nama_barang'" :id="'baris-'.$i.'-nama'" />
                                     </td>
                                     <td class="px-2 py-3">
                                         <label for="baris-{{ $i }}-kategori" class="sr-only">Kategori baris {{ $n }}</label>
-                                        <select id="baris-{{ $i }}-kategori" name="baris[{{ $i }}][kategori_aset_id]" wire:model.live="baris.{{ $i }}.kategori_aset_id" class="isian"
+                                        <select id="baris-{{ $i }}-kategori" name="baris[{{ $i }}][kategori_aset_id]" wire:model.live="baris.{{ $i }}.kategori_aset_id" class="isian" required
                                                 aria-invalid="{{ $errors->has("baris.$i.kategori_aset_id") ? 'true' : 'false' }}">
                                             <option value="">— Pilih —</option>
                                             @foreach ($this->kategori as $k)
@@ -151,7 +151,7 @@
                                         <div class="flex items-center rounded-lg border border-garis-isian {{ $errors->has("baris.$i.jumlah") ? 'border-2 border-bahaya' : '' }}">
                                             <button type="button" wire:click="ubahJumlah({{ $i }}, -1)" class="flex h-10 w-9 items-center justify-center text-teks-sekunder hover:text-aksi" aria-label="Kurangi jumlah baris {{ $n }}"><x-ikon nama="minus" class="h-4 w-4" /></button>
                                             <label for="baris-{{ $i }}-jumlah" class="sr-only">Jumlah baris {{ $n }}</label>
-                                            <input id="baris-{{ $i }}-jumlah" type="number" min="1" name="baris[{{ $i }}][jumlah]" wire:model.live.debounce.400ms="baris.{{ $i }}.jumlah"
+                                            <input id="baris-{{ $i }}-jumlah" type="number" min="1" name="baris[{{ $i }}][jumlah]" wire:model.live.debounce.400ms="baris.{{ $i }}.jumlah" required
                                                    class="angka h-10 w-full min-w-0 border-0 bg-transparent p-0 text-center text-sm font-semibold focus:ring-0"
                                                    aria-invalid="{{ $errors->has("baris.$i.jumlah") ? 'true' : 'false' }}">
                                             <button type="button" wire:click="ubahJumlah({{ $i }}, 1)" class="flex h-10 w-9 items-center justify-center text-teks-sekunder hover:text-aksi" aria-label="Tambah jumlah baris {{ $n }}"><x-ikon nama="plus" class="h-4 w-4" /></button>
@@ -162,7 +162,7 @@
                                         <label for="baris-{{ $i }}-harga" class="sr-only">Harga satuan baris {{ $n }}</label>
                                         <div class="flex">
                                             <span class="inline-flex min-h-11 items-center rounded-l-lg border border-r-0 border-garis-isian bg-latar-tabel px-2 text-xs text-teks-sekunder">Rp</span>
-                                            <input id="baris-{{ $i }}-harga" type="number" min="0" step="0.01" name="baris[{{ $i }}][harga_satuan]" wire:model.live.debounce.400ms="baris.{{ $i }}.harga_satuan"
+                                            <input id="baris-{{ $i }}-harga" type="number" min="0" step="0.01" name="baris[{{ $i }}][harga_satuan]" wire:model.live.debounce.400ms="baris.{{ $i }}.harga_satuan" required
                                                    class="isian angka rounded-l-none" aria-invalid="{{ $errors->has("baris.$i.harga_satuan") ? 'true' : 'false' }}">
                                         </div>
                                         <x-isian.galat :kunci="'baris.'.$i.'.harga_satuan'" :id="'baris-'.$i.'-harga'" />
@@ -177,12 +177,12 @@
                                 <tr>
                                     <td></td>
                                     <td colspan="5" class="px-2 pb-3">
-                                        <details class="text-sm" @if ($errors->has("baris.$i.nilai_residu_satuan") || $errors->has("baris.$i.umur_ekonomis_bulan")) open @endif>
-                                            <summary class="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-teks-sekunder hover:text-aksi">Rincian tambahan baris {{ $n }}: ruangan, merek, spesifikasi, umur, residu</summary>
+                                        <details class="text-sm" @if ($errors->has("baris.$i.ruangan_id") || $errors->has("baris.$i.nilai_residu_satuan") || $errors->has("baris.$i.umur_ekonomis_bulan")) open @endif>
+                                            <summary class="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-teks-sekunder hover:text-aksi">Rincian baris {{ $n }}: ruangan tujuan (wajib), merek, spesifikasi, umur, residu</summary>
                                             <div class="mt-2 grid grid-cols-1 gap-3 md:grid-cols-5">
                                                 <div>
-                                                    <label for="baris-{{ $i }}-ruangan" class="label">Ruangan tujuan</label>
-                                                    <select id="baris-{{ $i }}-ruangan" name="baris[{{ $i }}][ruangan_id]" wire:model="baris.{{ $i }}.ruangan_id" class="isian">
+                                                    <label for="baris-{{ $i }}-ruangan" class="label">Ruangan tujuan <span class="text-bahaya" aria-hidden="true">*</span></label>
+                                                    <select id="baris-{{ $i }}-ruangan" name="baris[{{ $i }}][ruangan_id]" wire:model="baris.{{ $i }}.ruangan_id" class="isian" required>
                                                         <option value="">— Belum —</option>
                                                         @foreach ($this->ruangan as $r)
                                                             <option value="{{ $r->id }}">{{ $r->nama }}</option>
@@ -199,14 +199,14 @@
                                                 </div>
                                                 <div>
                                                     @php $katDipilih = $this->kategori->firstWhere('id', (int) ($b['kategori_aset_id'] ?? 0)); @endphp
-                                                    <label for="baris-{{ $i }}-umur" class="label">Umur ekonomis (bln)</label>
+                                                    <label for="baris-{{ $i }}-umur" class="label">Umur ekonomis (bln) @if ($katDipilih?->disusutkan)<span class="text-bahaya" aria-hidden="true">*</span>@endif</label>
                                                     <input id="baris-{{ $i }}-umur" type="number" min="1" name="baris[{{ $i }}][umur_ekonomis_bulan]" wire:model="baris.{{ $i }}.umur_ekonomis_bulan" class="isian"
                                                            placeholder="{{ $katDipilih?->umur_ekonomis_bulan ? 'Default '.$katDipilih->umur_ekonomis_bulan : 'Default kategori' }}">
                                                     <x-isian.galat :kunci="'baris.'.$i.'.umur_ekonomis_bulan'" :id="'baris-'.$i.'-umur'" />
                                                 </div>
                                                 <div>
-                                                    <label for="baris-{{ $i }}-residu" class="label">Residu per unit (Rp)</label>
-                                                    <input id="baris-{{ $i }}-residu" type="number" min="0" step="0.01" name="baris[{{ $i }}][nilai_residu_satuan]" wire:model="baris.{{ $i }}.nilai_residu_satuan" class="isian">
+                                                    <label for="baris-{{ $i }}-residu" class="label">Residu per unit (Rp) <span class="text-bahaya" aria-hidden="true">*</span></label>
+                                                    <input id="baris-{{ $i }}-residu" type="number" min="0" step="0.01" name="baris[{{ $i }}][nilai_residu_satuan]" wire:model="baris.{{ $i }}.nilai_residu_satuan" class="isian" required>
                                                     <x-isian.galat :kunci="'baris.'.$i.'.nilai_residu_satuan'" :id="'baris-'.$i.'-residu'" />
                                                 </div>
                                             </div>

@@ -84,6 +84,18 @@ class FormPengadaan extends Component
         $this->baris[] = $this->barisKosong();
     }
 
+    /** Kategori dipilih → umur ekonomis kosong diisi default kategori (isian wajib bila disusutkan). */
+    public function updatedBaris(mixed $nilai, string $kunci): void
+    {
+        if (! preg_match('/^(\d+)\.kategori_aset_id$/', $kunci, $m)) {
+            return;
+        }
+        $kategori = KategoriAset::query()->find((int) $nilai);
+        if ($kategori?->disusutkan && ($this->baris[$m[1]]['umur_ekonomis_bulan'] ?? '') === '') {
+            $this->baris[$m[1]]['umur_ekonomis_bulan'] = (string) $kategori->umur_ekonomis_bulan;
+        }
+    }
+
     public function hapusBaris(int $indeks): void
     {
         unset($this->baris[$indeks]);

@@ -37,7 +37,7 @@ class AsetRequest extends PermintaanForm
 
         $deskriptif = [
             'nama' => ['required', 'string', 'max:150'],
-            'ruangan_id' => ['nullable', 'integer', Rule::exists('ruangan', 'id')],
+            'ruangan_id' => ['required', 'integer', Rule::exists('ruangan', 'id')],
             'merek' => ['nullable', 'string', 'max:100'],
             'nomor_seri' => ['nullable', 'string', 'max:100'],
             'spesifikasi' => ['nullable', 'string', 'max:2000'],
@@ -51,10 +51,10 @@ class AsetRequest extends PermintaanForm
 
         return array_merge($deskriptif, [
             'kategori_aset_id' => ['required', 'integer', Rule::exists('kategori_aset', 'id')->where('aktif', true)],
-            'sumber_dana_id' => ['nullable', 'integer', Rule::exists('sumber_dana', 'id')],
+            'sumber_dana_id' => ['required', 'integer', Rule::exists('sumber_dana', 'id')],
             'tanggal_perolehan' => ['required', 'date', 'before_or_equal:today'],
             'nilai_perolehan' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
-            'nilai_residu' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'lte:nilai_perolehan'],
+            'nilai_residu' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'lte:nilai_perolehan'],
             'kelompok_penyusutan' => ['required', Rule::enum(KelompokPenyusutan::class)],
         ]);
     }
@@ -109,6 +109,7 @@ class AsetRequest extends PermintaanForm
     {
         return [
             'nilai_residu.lte' => 'Nilai residu tidak boleh lebih besar dari nilai perolehan. Perkecil nilai residu atau isi 0.',
+            'nilai_residu.required' => 'Nilai residu wajib diisi. Isi 0 bila aset tidak bernilai di akhir masa manfaat.',
             'kelompok_penyusutan.required' => 'Kategori penyusutan wajib dipilih. Pilih kelompok yang sesuai dengan jenis aset, atau "Tidak disusutkan".',
         ];
     }
