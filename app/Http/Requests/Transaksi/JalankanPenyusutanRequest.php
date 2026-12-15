@@ -16,19 +16,19 @@ class JalankanPenyusutanRequest extends PermintaanForm
     {
         return [
             // Periode di masa depan ditolak oleh PenyusutanService (pesan di bawah isian periode).
-            'periode' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'periode' => ['required', 'regex:/^\d{4}$/'],
         ];
     }
 
     public function attributes(): array
     {
-        return ['periode' => 'periode'];
+        return ['periode' => 'tahun'];
     }
 
     protected function pesanKhusus(): array
     {
         return [
-            'periode.regex' => 'Periode harus berformat TAHUN-BULAN, misalnya 2026-01. Pilih bulan dari daftar.',
+            'periode.regex' => 'Tahun harus 4 angka, misalnya 2026. Isi tahun yang akan disusutkan.',
         ];
     }
 }

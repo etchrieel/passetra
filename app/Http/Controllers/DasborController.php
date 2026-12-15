@@ -94,7 +94,7 @@ class DasborController extends Controller
         });
 
         $tugas = AntreanTugas::untuk($user);
-        $bulanLalu = PenyusutanService::periodeBulanLalu();
+        $tahunPenyusutan = PenyusutanService::tahunLalu();
 
         return view('dasbor', [
             'sapaan' => match (true) {
@@ -127,7 +127,12 @@ class DasborController extends Controller
             'sumberDana' => $sumberDana,
             'jurnalTerbaru' => $user->can('jurnal.lihat') ? Jurnal::query()->diposting()->latest('id')->limit(3)->get() : collect(),
             'jurnalDraf' => $user->can('jurnal.lihat') ? Jurnal::query()->draf()->count() : 0,
-            'penyusutanBulanLalu' => ['periode' => $bulanLalu, 'jumlah' => Penyusutan::query()->periode($bulanLalu)->count()],
+            'penyusutanBulanLalu' => [
+                'periode' => $tahunPenyusutan,
+                // Pengingat hanya bila tahun lalu memang ada aset yang perlu disusutkan.
+                'jumlah' => Penyusutan::query()->periode($tahunPenyusutan)->count()
+                    ?: (int) ! \App\Models\Aset::query()->dapatDisusutkan()->whereYear('tanggal_perolehan', '<', (int) $tahunPenyusutan)->exists(),
+            ],
             'langkahAwal' => [
                 ['Akun (COA)', 'Akun aset tetap, akumulasi, beban, kerugian penghapusan, dan bank/kas.', 'master.akun.index', 'akun.lihat', Akun::query()->exists()],
                 ['Sumber dana', 'Sumber dana beserta akun bank dan saldonya.', 'master.sumber-dana.index', 'sumber_dana.lihat', SumberDana::query()->exists()],

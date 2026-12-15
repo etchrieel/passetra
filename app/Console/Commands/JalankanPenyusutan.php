@@ -7,21 +7,21 @@ use App\Services\PenyusutanService;
 use Illuminate\Console\Command;
 
 /**
- * Menjalankan penyusutan garis lurus bulanan. Aman dijalankan berulang:
+ * Menjalankan penyusutan garis lurus tahunan. Aman dijalankan berulang:
  * periode yang sudah disusutkan tidak diproses ulang.
  *
- *   php artisan passetra:penyusutan            (bulan lalu)
- *   php artisan passetra:penyusutan 2026-10    (periode tertentu)
+ *   php artisan passetra:penyusutan            (tahun lalu)
+ *   php artisan passetra:penyusutan 2026       (tahun tertentu)
  */
 class JalankanPenyusutan extends Command
 {
-    protected $signature = 'passetra:penyusutan {periode? : Periode TAHUN-BULAN, default bulan lalu}';
+    protected $signature = 'passetra:penyusutan {periode? : Tahun, mis. 2026; default tahun lalu}';
 
-    protected $description = 'Menyusutkan aset (garis lurus) untuk satu periode bulanan dan membentuk jurnalnya';
+    protected $description = 'Menyusutkan aset (garis lurus) untuk satu tahun dan membentuk jurnalnya';
 
     public function handle(PenyusutanService $service): int
     {
-        $periode = $this->argument('periode') ?: PenyusutanService::periodeBulanLalu();
+        $periode = $this->argument('periode') ?: PenyusutanService::tahunLalu();
 
         try {
             $hasil = $service->jalankan($periode);

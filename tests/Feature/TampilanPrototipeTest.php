@@ -33,7 +33,7 @@ class TampilanPrototipeTest extends TestCase
             'unit_pemohon' => 'Unit Uji',
             'keperluan' => 'Uji',
             'sumber_dana_id' => $this->sumberDana->id,
-            'baris' => [['kategori_aset_id' => $this->kategoriLengkap->id, 'ruangan_id' => $this->ruangan->id, 'nama_barang' => 'Barang', 'jumlah' => 1, 'harga_satuan' => $harga, 'umur_ekonomis_bulan' => 48, 'nilai_residu_satuan' => 0]],
+            'baris' => [['kategori_aset_id' => $this->kategoriLengkap->id, 'ruangan_id' => $this->ruangan->id, 'nama_barang' => 'Barang', 'jumlah' => 1, 'harga_satuan' => $harga, 'umur_ekonomis_tahun' => 4, 'nilai_residu_satuan' => 0]],
         ];
     }
 

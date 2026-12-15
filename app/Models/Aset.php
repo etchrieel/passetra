@@ -34,9 +34,10 @@ class Aset extends Model
 
     /**
      * DITETAPKAN (dosen/sekolah): tanggal saldo awal tidak lagi diisi pengguna.
-     * Untuk aset lama, sistem menetapkannya otomatis = akhir bulan sebelum aset dicatat,
-     * atau akhir bulan perolehan bila aset diperoleh bulan ini. Akumulasi penyusutan awal
-     * dibaca sebagai posisi per tanggal itu; penyusutan sistem dimulai bulan berikutnya.
+     * Untuk aset lama, sistem menetapkannya otomatis = 31 Desember tahun lalu,
+     * atau 31 Desember tahun perolehan bila aset diperoleh tahun ini. Akumulasi
+     * penyusutan awal dibaca sebagai posisi per tanggal itu; penyusutan sistem
+     * (tahunan) dimulai tahun berikutnya.
      */
     protected static function booted(): void
     {
@@ -54,18 +55,19 @@ class Aset extends Model
         });
     }
 
-    /** Akhir bulan lalu, atau akhir bulan perolehan bila aset diperoleh bulan ini. */
+    /** 31 Desember tahun lalu, atau 31 Desember tahun perolehan bila aset diperoleh tahun ini. */
     public static function tanggalSaldoAwalOtomatis(CarbonInterface|string $tanggalPerolehan): Carbon
     {
         $perolehan = Carbon::parse($tanggalPerolehan);
-        $bulanLalu = now()->subMonthNoOverflow()->endOfMonth()->startOfDay();
+        $akhirTahunLalu = now()->subYear()->endOfYear()->startOfDay();
 
-        return $bulanLalu->max($perolehan->copy()->endOfMonth()->startOfDay());
+        return $akhirTahunLalu->max($perolehan->copy()->endOfYear()->startOfDay());
     }
 
     /**
-     * Akumulasi penyusutan aset lama dari bulan mulai penyusutan s.d. tanggal saldo awal
-     * (metode garis lurus, sama dengan perhitungan bulanan sistem).
+     * Akumulasi penyusutan aset lama s.d. tanggal saldo awal, metode garis lurus TAHUNAN
+     * (sama dengan perhitungan sistem): tahun perolehan tidak disusutkan, lalu setiap
+     * tahun penuh sampai tahun tanggal saldo awal disusutkan sebesar beban per tahun.
      */
     public static function hitungAkumulasiAwal(
         float|string $nilaiPerolehan,
@@ -79,18 +81,20 @@ class Aset extends Model
             return 0.0;
         }
 
-        $mulai = Carbon::parse($tanggalPerolehan)->startOfMonth();
-        if (config('passetra.penyusutan.mulai') === 'bulan_berikutnya') {
-            $mulai->addMonth();
+        $tahun = max(0, Carbon::parse($tanggalSaldoAwal)->year - Carbon::parse($tanggalPerolehan)->year);
+        $perTahun = self::bebanPerTahun($tersusutkan, $umurBulan);
+
+        return round(min($perTahun * $tahun, $tersusutkan), 2);
+    }
+
+    /** Beban garis lurus per tahun = nilai tersusutkan ÷ umur (tahun); umur disimpan dalam bulan. */
+    public static function bebanPerTahun(float $tersusutkan, int $umurBulan): float
+    {
+        if ($umurBulan <= 0) {
+            return 0.0;
         }
-        $sampai = Carbon::parse($tanggalSaldoAwal)->startOfMonth();
-        $bulan = $sampai->lt($mulai) ? 0 : (int) $mulai->diffInMonths($sampai) + 1;
-        $bulan = min($bulan, $umurBulan);
 
-        $presisi = (int) config('passetra.penyusutan.presisi', 2);
-        $perBulan = round($tersusutkan / $umurBulan, $presisi);
-
-        return round(min($perBulan * $bulan, $tersusutkan), 2);
+        return round($tersusutkan * 12 / $umurBulan, (int) config('passetra.penyusutan.presisi', 2));
     }
 
     protected string $namaDataStatus = 'Aset';
@@ -190,7 +194,7 @@ class Aset extends Model
 
     public function penyusutanTerakhir(): HasOne
     {
-        return $this->hasOne(Penyusutan::class)->ofMany('periode', 'max');
+        return $this->hasOne(Penyusutan::class)->ofMany('tanggal', 'max');
     }
 
     public function rekomendasiPenghapusan(): HasMany
@@ -313,51 +317,51 @@ class Aset extends Model
         return round((float) $this->nilai_perolehan - (float) $this->nilai_residu, 2);
     }
 
-    /** Beban penyusutan garis lurus per bulan (sebelum dibatasi sisa). */
-    public function penyusutanPerBulan(): float
+    /** Beban penyusutan garis lurus per tahun (sebelum dibatasi sisa). */
+    public function penyusutanPerTahun(): float
     {
-        if ($this->umur_ekonomis_bulan <= 0) {
-            return 0.0;
-        }
+        return self::bebanPerTahun($this->nilaiTersusutkan(), (int) $this->umur_ekonomis_bulan);
+    }
 
-        $presisi = (int) config('passetra.penyusutan.presisi', 2);
-
-        return round($this->nilaiTersusutkan() / $this->umur_ekonomis_bulan, $presisi);
+    /** Umur ekonomis dalam tahun (disimpan dalam bulan). */
+    public function umurEkonomisTahun(): float
+    {
+        return round(((int) $this->umur_ekonomis_bulan) / 12, 1);
     }
 
     /**
      * Total penyusutan yang dicatat sistem (tidak termasuk akumulasi awal).
-     * Bila $sampaiPeriode diisi (YYYY-MM), hanya menjumlah sampai periode itu.
+     * Bila $sampaiTanggal diisi (Y-m-d), hanya menjumlah penyusutan yang dicatat s.d. tanggal itu.
      * Memakai nilai withSum('penyusutan', 'nilai') bila sudah dimuat.
      */
-    public function totalPenyusutanSistem(?string $sampaiPeriode = null): float
+    public function totalPenyusutanSistem(?string $sampaiTanggal = null): float
     {
-        if ($sampaiPeriode === null && array_key_exists('penyusutan_sum_nilai', $this->attributes)) {
+        if ($sampaiTanggal === null && array_key_exists('penyusutan_sum_nilai', $this->attributes)) {
             return round((float) $this->attributes['penyusutan_sum_nilai'], 2);
         }
 
         $query = $this->penyusutan();
-        if ($sampaiPeriode !== null) {
-            $query->where('periode', '<=', $sampaiPeriode);
+        if ($sampaiTanggal !== null) {
+            $query->whereDate('tanggal', '<=', $sampaiTanggal);
         }
 
         return round((float) $query->sum('nilai'), 2);
     }
 
-    public function akumulasiPenyusutan(?string $sampaiPeriode = null): float
+    public function akumulasiPenyusutan(?string $sampaiTanggal = null): float
     {
-        return round((float) $this->akumulasi_penyusutan_awal + $this->totalPenyusutanSistem($sampaiPeriode), 2);
+        return round((float) $this->akumulasi_penyusutan_awal + $this->totalPenyusutanSistem($sampaiTanggal), 2);
     }
 
-    public function nilaiBuku(?string $sampaiPeriode = null): float
+    public function nilaiBuku(?string $sampaiTanggal = null): float
     {
-        return round((float) $this->nilai_perolehan - $this->akumulasiPenyusutan($sampaiPeriode), 2);
+        return round((float) $this->nilai_perolehan - $this->akumulasiPenyusutan($sampaiTanggal), 2);
     }
 
     /** Sisa yang masih boleh disusutkan agar nilai buku tidak di bawah nilai residu. */
-    public function sisaDapatDisusutkan(?string $sampaiPeriode = null): float
+    public function sisaDapatDisusutkan(?string $sampaiTanggal = null): float
     {
-        return max(0.0, round($this->nilaiBuku($sampaiPeriode) - (float) $this->nilai_residu, 2));
+        return max(0.0, round($this->nilaiBuku($sampaiTanggal) - (float) $this->nilai_residu, 2));
     }
 
     public function sudahDisusutkanPenuh(): bool
@@ -366,22 +370,17 @@ class Aset extends Model
     }
 
     /**
-     * Periode (YYYY-MM) pertama yang disusutkan sistem.
-     * - Aset lama: bulan setelah tanggal_saldo_awal (bila diisi).
-     * - Lainnya: bulan perolehan atau bulan berikutnya sesuai config.
+     * Tahun pertama yang disusutkan sistem (DITETAPKAN SEKOLAH: penuh mulai tahun berikutnya).
+     * - Aset lama: tahun setelah tahun tanggal_saldo_awal.
+     * - Lainnya: tahun setelah tahun perolehan.
      */
-    public function periodeMulaiPenyusutan(): string
+    public function tahunMulaiPenyusutan(): string
     {
         if ($this->asal === AsalAset::SaldoAwal && $this->tanggal_saldo_awal) {
-            return $this->tanggal_saldo_awal->copy()->startOfMonth()->addMonth()->format('Y-m');
+            return (string) ($this->tanggal_saldo_awal->year + 1);
         }
 
-        $mulai = $this->tanggal_perolehan->copy()->startOfMonth();
-        if (config('passetra.penyusutan.mulai') === 'bulan_berikutnya') {
-            $mulai->addMonth();
-        }
-
-        return $mulai->format('Y-m');
+        return (string) ($this->tanggal_perolehan->year + 1);
     }
 
     /** Umur aset dalam bulan penuh sampai tanggal tertentu (default hari ini). */

@@ -82,8 +82,8 @@ class ImporTest extends TestCase
         $this->assertStringStartsWith('LKP.2022.', $aset->kode);
         $this->assertSame(12, $aset->umur_ekonomis_bulan); // default kategori
         $this->assertSame(600000.0, $aset->nilaiBuku());
-        // Tanggal saldo awal otomatis: akhir bulan lalu.
-        $this->assertSame(now()->subMonthNoOverflow()->endOfMonth()->toDateString(), $aset->tanggal_saldo_awal->toDateString());
+        // Tanggal saldo awal otomatis: 31 Desember tahun lalu.
+        $this->assertSame(now()->subYear()->endOfYear()->toDateString(), $aset->tanggal_saldo_awal->toDateString());
     }
 
     public function test_form_aset_lama_mengisi_tanggal_saldo_awal_otomatis(): void
@@ -99,25 +99,25 @@ class ImporTest extends TestCase
             'kelompok_penyusutan' => 'kelompok_1',
         ];
 
-        // Diperoleh tahun lalu → posisi akumulasi = akhir bulan lalu.
+        // Diperoleh tahun lalu → posisi akumulasi = 31 Desember tahun lalu.
         $this->actingAs($this->sarpras)
             ->post(route('master.aset.store'), $data + ['tanggal_perolehan' => now()->subYear()->toDateString()])
             ->assertSessionHasNoErrors();
         $lama = Aset::query()->where('nama', 'Meja Fiktif')->latest('id')->first();
-        $this->assertSame(now()->subMonthNoOverflow()->endOfMonth()->toDateString(), $lama->tanggal_saldo_awal->toDateString());
+        $this->assertSame(now()->subYear()->endOfYear()->toDateString(), $lama->tanggal_saldo_awal->toDateString());
 
-        // Diperoleh bulan ini → akhir bulan perolehan; penyusutan mulai bulan depan.
+        // Diperoleh tahun ini → 31 Desember tahun ini; penyusutan penuh mulai tahun depan.
         $this->post(route('master.aset.store'), $data + ['tanggal_perolehan' => now()->startOfMonth()->toDateString()])
             ->assertSessionHasNoErrors();
         $baru = Aset::query()->latest('id')->first();
-        $this->assertSame(now()->endOfMonth()->toDateString(), $baru->tanggal_saldo_awal->toDateString());
-        $this->assertSame(now()->addMonthNoOverflow()->format('Y-m'), $baru->periodeMulaiPenyusutan());
+        $this->assertSame(now()->endOfYear()->toDateString(), $baru->tanggal_saldo_awal->toDateString());
+        $this->assertSame((string) (now()->year + 1), $baru->tahunMulaiPenyusutan());
     }
 
     public function test_kategori_penyusutan_menentukan_umur_dan_akumulasi_awal_otomatis(): void
     {
-        // Kelompok 1 = 4 tahun (48 bulan). Rp4.800.000 → Rp100.000 per bulan.
-        $perolehan = now()->subMonthsNoOverflow(13)->startOfMonth();
+        // Kelompok 1 = 4 tahun. Rp4.800.000 → Rp1.200.000 per tahun.
+        $perolehan = now()->subYears(2)->setDate(now()->year - 2, 7, 15);
         $this->actingAs($this->sarpras)
             ->post(route('master.aset.store'), [
                 'nama' => 'Laptop Fiktif',
@@ -135,7 +135,7 @@ class ImporTest extends TestCase
         $aset = Aset::query()->where('nama', 'Laptop Fiktif')->sole();
         $this->assertSame(\App\Enums\KelompokPenyusutan::Kelompok1, $aset->kelompok_penyusutan);
         $this->assertSame(48, $aset->umur_ekonomis_bulan);
-        // Mulai bulan setelah perolehan s.d. akhir bulan lalu = 12 bulan.
+        // Tahun perolehan tidak disusutkan; tahun lalu = 1 tahun penuh s.d. 31 Desember tahun lalu.
         $this->assertSame(1200000.0, (float) $aset->akumulasi_penyusutan_awal);
         $this->assertSame(3600000.0, $aset->nilaiBuku());
     }
@@ -182,7 +182,7 @@ class ImporTest extends TestCase
             [
                 'nama' => 'Gedung Fiktif',
                 'kode_kategori' => 'LKP',
-                'tanggal_perolehan' => now()->subMonthsNoOverflow(13)->startOfMonth()->toDateString(),
+                'tanggal_perolehan' => (now()->year - 2).'-07-15',
                 'nilai_perolehan' => 24000000,
                 'kategori_penyusutan' => 'Permanen',
             ],
@@ -190,7 +190,7 @@ class ImporTest extends TestCase
         $this->assertTrue($hasil->berhasil(), implode("\n", $hasil->galat));
         $aset = Aset::query()->sole();
         $this->assertSame(240, $aset->umur_ekonomis_bulan);
-        // Rp24.000.000 ÷ 240 = Rp100.000/bulan × 12 bulan.
+        // Rp24.000.000 ÷ 20 tahun = Rp1.200.000/tahun × 1 tahun penuh (tahun lalu).
         $this->assertSame(1200000.0, (float) $aset->akumulasi_penyusutan_awal);
     }
 

@@ -41,8 +41,7 @@ class LaporanService
     public function nilaiAset(?string $dari, ?string $sampai, ?int $kategoriId = null): array
     {
         $sampai = $sampai ?? Carbon::today()->toDateString();
-        $periodeDari = $dari ? Carbon::parse($dari)->format('Y-m') : '0000-00';
-        $periodeSampai = Carbon::parse($sampai)->format('Y-m');
+        $tanggalDari = $dari ? Carbon::parse($dari)->toDateString() : '0001-01-01';
 
         $dihapus = Penghapusan::query()
             ->where('status', StatusPenghapusan::Disetujui->value)
@@ -54,8 +53,8 @@ class LaporanService
             ->whereDate('tanggal_perolehan', '<=', $sampai)
             ->whereNotIn('id', $dihapus)
             ->when($kategoriId, fn ($q) => $q->where('kategori_aset_id', $kategoriId))
-            ->withSum(['penyusutan as susut_sd' => fn ($q) => $q->where('periode', '<=', $periodeSampai)], 'nilai')
-            ->withSum(['penyusutan as susut_periode' => fn ($q) => $q->whereBetween('periode', [$periodeDari, $periodeSampai])], 'nilai')
+            ->withSum(['penyusutan as susut_sd' => fn ($q) => $q->whereDate('tanggal', '<=', $sampai)], 'nilai')
+            ->withSum(['penyusutan as susut_periode' => fn ($q) => $q->antaraTanggal($tanggalDari, $sampai)], 'nilai')
             ->orderBy('kode')
             ->get();
 
@@ -124,32 +123,39 @@ class LaporanService
     }
 
     /**
-     * Penyusutan dalam rentang periode (bulan dari $dari s.d. $sampai), dikelompokkan per kategori.
+     * Penyusutan yang dicatat dalam rentang tanggal $dari s.d. $sampai (penyusutan tahunan
+     * dicatat per 31 Desember), dikelompokkan per kategori.
      *
      * @return array{kelompok: Collection, rekap_periode: Collection, total: string, jumlah: int}
      */
     public function penyusutan(?string $dari, ?string $sampai, ?int $kategoriId = null): array
     {
-        $periodeDari = $dari ? Carbon::parse($dari)->format('Y-m') : null;
-        $periodeSampai = Carbon::parse($sampai ?? Carbon::today()->toDateString())->format('Y-m');
+        $tanggalSampai = $sampai ?? Carbon::today()->toDateString();
 
         $data = Penyusutan::query()
             ->with('aset.kategori')
             ->whereHas('jurnal', fn ($q) => $q->where('status', StatusJurnal::Diposting->value))
-            ->antaraPeriode($periodeDari, $periodeSampai)
+            ->antaraTanggal($dari, $tanggalSampai)
             ->when($kategoriId, fn ($q) => $q->whereHas('aset', fn ($a) => $a->where('kategori_aset_id', $kategoriId)))
             ->orderBy('periode')
             ->get();
 
-        $baris = $data->map(fn (Penyusutan $p) => [
-            'periode' => $p->periode,
-            'kode' => $p->aset->kode,
-            'nama' => $p->aset->nama,
-            'kategori' => $p->aset->kategori->nama,
-            'nilai_sen' => Uang::keSen($p->nilai),
-            'akumulasi_sen' => Uang::keSen($p->akumulasi_sesudah),
-            'buku_sen' => Uang::keSen($p->nilai_buku_sesudah),
-        ]);
+        // Satu baris per aset per tahun; baris bulanan lama (YYYY-MM) digabung ke tahunnya.
+        $baris = $data->sortBy([['tanggal', 'asc'], ['id', 'asc']])
+            ->groupBy(fn (Penyusutan $p) => $p->aset_id.'|'.substr($p->periode, 0, 4))
+            ->map(function (Collection $kelompok) {
+                $akhir = $kelompok->last();
+
+                return [
+                    'periode' => substr($akhir->periode, 0, 4),
+                    'kode' => $akhir->aset->kode,
+                    'nama' => $akhir->aset->nama,
+                    'kategori' => $akhir->aset->kategori->nama,
+                    'nilai_sen' => $kelompok->sum(fn (Penyusutan $p) => Uang::keSen($p->nilai)),
+                    'akumulasi_sen' => Uang::keSen($akhir->akumulasi_sesudah),
+                    'buku_sen' => Uang::keSen($akhir->nilai_buku_sesudah),
+                ];
+            })->values();
 
         $kelompok = $baris->groupBy('kategori')->sortKeys()->map(fn (Collection $b) => [
             'baris' => $b->sortBy([['kode', 'asc'], ['periode', 'asc']])->values(),

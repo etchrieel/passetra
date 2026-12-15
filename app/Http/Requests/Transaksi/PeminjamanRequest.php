@@ -25,12 +25,17 @@ class PeminjamanRequest extends PermintaanForm
 
     public function rules(): array
     {
+        $lama = $this->route('peminjaman');
+        // Tanggal pinjam tidak boleh sebelum hari ini. Saat mengubah pengajuan lama,
+        // tanggal yang tidak diganti tetap diterima walau sudah lewat.
+        $tanggalTetap = $lama?->tanggal_pinjam && $lama->tanggal_pinjam->toDateString() === (string) $this->input('tanggal_pinjam');
+
         return [
             'peminjam_id' => ['required', 'integer', Rule::exists('peminjam', 'id')->where('aktif', true)],
             'penanggung_jawab_id' => ['nullable', 'integer', Rule::exists('peminjam', 'id')],
             'keperluan' => ['required', 'string', 'max:2000'],
             'tanggal_pengajuan' => ['nullable', 'date', 'before_or_equal:today'],
-            'tanggal_pinjam' => ['required', 'date'],
+            'tanggal_pinjam' => array_merge(['required', 'date'], $tanggalTetap ? [] : ['after_or_equal:today']),
             'tanggal_jatuh_tempo' => ['required', 'date'],
             'aset_ids' => ['required', 'array', 'min:1', 'max:50'],
             'aset_ids.*' => ['integer', 'distinct', Rule::exists('aset', 'id')],
@@ -81,6 +86,7 @@ class PeminjamanRequest extends PermintaanForm
     protected function pesanKhusus(): array
     {
         return [
+            'tanggal_pinjam.after_or_equal' => 'Tanggal pinjam tidak boleh sebelum tanggal hari ini ('.now()->format('d-m-Y').'). Pilih hari ini atau tanggal sesudahnya.',
             'aset_ids.required' => 'Belum ada aset yang dipilih. Tambahkan minimal satu aset ke daftar peminjaman.',
             'aset_ids.min' => 'Belum ada aset yang dipilih. Tambahkan minimal satu aset ke daftar peminjaman.',
         ];

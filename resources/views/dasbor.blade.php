@@ -230,7 +230,7 @@
                         <h2 id="judul-jurnal" class="text-base font-bold">Jurnal otomatis terbaru</h2>
                         <p class="text-xs text-teks-redup">Terbentuk sendiri dari transaksi
                             @if ($jurnalDraf > 0) · <a href="{{ route('jurnal.index', ['status' => 'draf']) }}" class="font-semibold text-peringatan underline">{{ $jurnalDraf }} masih Draf</a>@endif
-                            @if ($penyusutanBulanLalu['jumlah'] === 0) · penyusutan {{ $penyusutanBulanLalu['periode'] }} belum dijalankan @endif
+                            @if ($penyusutanBulanLalu['jumlah'] === 0) · penyusutan tahun {{ $penyusutanBulanLalu['periode'] }} belum dijalankan @endif
                         </p>
                     </div>
                 </div>

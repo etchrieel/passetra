@@ -57,13 +57,13 @@ class ValidasiFormulirTest extends TestCase
     {
         $this->actingAs($this->sarpras)
             ->post(route('master.kategori-aset.store'), [
-                'kode' => 'BRU', 'nama' => str_repeat('A', 151), 'disusutkan' => 1, 'umur_ekonomis_bulan' => 0,
+                'kode' => 'BRU', 'nama' => str_repeat('A', 151), 'disusutkan' => 1, 'umur_ekonomis_tahun' => 0,
             ])
-            ->assertSessionHasErrors(['nama', 'umur_ekonomis_bulan']);
+            ->assertSessionHasErrors(['nama', 'umur_ekonomis_tahun']);
 
         $this->assertStringStartsWith('Nama kategori maksimal 150 karakter.', $this->galat('nama'));
-        $this->assertStringStartsWith('Umur ekonomis minimal 1 bulan.', $this->galat('umur_ekonomis_bulan'));
-        $this->assertStringNotContainsString('validation.', $this->galat('nama').$this->galat('umur_ekonomis_bulan'));
+        $this->assertStringStartsWith('Umur ekonomis minimal 1 tahun.', $this->galat('umur_ekonomis_tahun'));
+        $this->assertStringNotContainsString('validation.', $this->galat('nama').$this->galat('umur_ekonomis_tahun'));
     }
 
     public function test_tanggal_hari_ini_ditulis_ramah_pengguna(): void
@@ -150,12 +150,14 @@ class ValidasiFormulirTest extends TestCase
         $data = ['tanggal' => now()->toDateString(), 'unit_pemohon' => 'Lab', 'keperluan' => 'Praktik', 'sumber_dana_id' => $this->sumberDana->id];
 
         $this->actingAs($this->sarpras)->post(route('transaksi.pengadaan.store'), $data + ['baris' => [$baris]])
-            ->assertSessionHasErrors('baris.0.umur_ekonomis_bulan');
-        $this->post(route('transaksi.pengadaan.store'), $data + ['baris' => [['ruangan_id' => null] + $baris + ['umur_ekonomis_bulan' => 48]]])
+            ->assertSessionHasErrors('baris.0.umur_ekonomis_tahun');
+        $this->post(route('transaksi.pengadaan.store'), $data + ['baris' => [['ruangan_id' => null] + $baris + ['umur_ekonomis_tahun' => 4]]])
             ->assertSessionHasErrors('baris.0.ruangan_id');
-        $this->post(route('transaksi.pengadaan.store'), $data + ['baris' => [$baris + ['umur_ekonomis_bulan' => 48]]])
+        $this->post(route('transaksi.pengadaan.store'), $data + ['baris' => [$baris + ['umur_ekonomis_tahun' => 4]]])
             ->assertSessionHasNoErrors();
         $this->assertSame(1, Pengadaan::query()->count());
+        // Umur diisi dalam tahun, disimpan dalam bulan.
+        $this->assertSame(48, Pengadaan::query()->sole()->detail()->sole()->umur_ekonomis_bulan);
     }
 
     // ---------------------------------------------------------------
@@ -247,7 +249,7 @@ class ValidasiFormulirTest extends TestCase
 
     public function test_akun_kategori_harus_sesuai_jenisnya(): void
     {
-        $data = ['kode' => 'ELK', 'nama' => 'Elektronik', 'disusutkan' => 1, 'umur_ekonomis_bulan' => 48];
+        $data = ['kode' => 'ELK', 'nama' => 'Elektronik', 'disusutkan' => 1, 'umur_ekonomis_tahun' => 4];
 
         $this->actingAs($this->sarpras)->post(route('master.kategori-aset.store'), $data + [
             'akun_aset_id' => $this->akunAkumulasi->id,        // kontra aset, bukan aset tetap

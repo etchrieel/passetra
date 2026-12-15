@@ -67,7 +67,7 @@ class FormPengadaan extends Component
                 'spesifikasi' => (string) $d->spesifikasi,
                 'jumlah' => (string) $d->jumlah,
                 'harga_satuan' => (string) $d->harga_satuan,
-                'umur_ekonomis_bulan' => (string) ($d->umur_ekonomis_bulan ?? ''),
+                'umur_ekonomis_tahun' => $d->umur_ekonomis_bulan ? (string) (int) round($d->umur_ekonomis_bulan / 12) : '',
                 'nilai_residu_satuan' => (string) $d->nilai_residu_satuan,
             ])->all();
         }
@@ -91,8 +91,8 @@ class FormPengadaan extends Component
             return;
         }
         $kategori = KategoriAset::query()->find((int) $nilai);
-        if ($kategori?->disusutkan && ($this->baris[$m[1]]['umur_ekonomis_bulan'] ?? '') === '') {
-            $this->baris[$m[1]]['umur_ekonomis_bulan'] = (string) $kategori->umur_ekonomis_bulan;
+        if ($kategori?->disusutkan && $kategori->umur_ekonomis_bulan && ($this->baris[$m[1]]['umur_ekonomis_tahun'] ?? '') === '') {
+            $this->baris[$m[1]]['umur_ekonomis_tahun'] = (string) (int) round($kategori->umur_ekonomis_bulan / 12);
         }
     }
 
@@ -257,7 +257,7 @@ class FormPengadaan extends Component
             'spesifikasi' => '',
             'jumlah' => '1',
             'harga_satuan' => '',
-            'umur_ekonomis_bulan' => '',
+            'umur_ekonomis_tahun' => '',
             'nilai_residu_satuan' => '0',
         ];
     }

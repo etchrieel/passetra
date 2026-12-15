@@ -163,6 +163,33 @@ class PeminjamanTest extends TestCase
         );
     }
 
+    public function test_tanggal_pinjam_tidak_boleh_sebelum_hari_ini(): void
+    {
+        $aset = $this->buatAset();
+        $guru = $this->buatGuru();
+        $data = fn (string $pinjam, string $tempo) => [
+            'peminjam_id' => $guru->id, 'keperluan' => 'Uji', 'aset_ids' => [$aset->id],
+            'tanggal_pinjam' => $pinjam, 'tanggal_jatuh_tempo' => $tempo,
+        ];
+
+        $this->actingAs($this->sarpras)
+            ->post(route('transaksi.peminjaman.store'), $data(now()->subDay()->toDateString(), now()->toDateString()))
+            ->assertSessionHasErrors('tanggal_pinjam');
+        $this->assertStringStartsWith('Tanggal pinjam tidak boleh sebelum tanggal hari ini', session('errors')->first('tanggal_pinjam'));
+        $this->assertSame(0, Peminjaman::query()->count());
+
+        $this->post(route('transaksi.peminjaman.store'), $data(now()->toDateString(), now()->toDateString()))
+            ->assertSessionHasNoErrors();
+
+        // Pengajuan lama bertanggal kemarin: boleh diubah selama tanggal pinjam tidak diganti ke tanggal lampau lain.
+        $lama = Peminjaman::query()->sole();
+        $lama->forceFill(['tanggal_pinjam' => now()->subDay()->toDateString()])->save();
+        $this->put(route('transaksi.peminjaman.update', $lama), $data(now()->subDay()->toDateString(), now()->toDateString()))
+            ->assertSessionDoesntHaveErrors('tanggal_pinjam');
+        $this->put(route('transaksi.peminjaman.update', $lama), $data(now()->subDays(2)->toDateString(), now()->toDateString()))
+            ->assertSessionHasErrors('tanggal_pinjam');
+    }
+
     public function test_form_http_menolak_lama_pinjam_berlebih(): void
     {
         $aset = $this->buatAset();

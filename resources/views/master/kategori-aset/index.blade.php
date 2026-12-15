@@ -40,7 +40,7 @@
                     @if (! $k->disusutkan)
                         Tidak disusutkan
                     @elseif ($k->umur_ekonomis_bulan)
-                        {{ $k->umur_ekonomis_bulan }} bulan ({{ str_replace('.', ',', $k->umurEkonomisTahun()) }} tahun)
+                        {{ str_replace('.', ',', $k->umurEkonomisTahun()) }} tahun
                     @else
                         —
                     @endif

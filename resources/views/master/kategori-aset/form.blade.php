@@ -32,8 +32,9 @@
                     <p class="mt-1 text-xs text-teks-redup">Hilangkan centang untuk aset yang tidak disusutkan, mis. tanah.</p>
                 </div>
                 <div x-show="disusutkan">
-                    <x-isian.teks nama="umur_ekonomis_bulan" label="Umur ekonomis default (bulan)" wajib tipe="number" min="1" :nilai="$kategori->umur_ekonomis_bulan"
-                                  petunjuk="Contoh: 48 = 4 tahun, 96 = 8 tahun." />
+                    <x-isian.teks nama="umur_ekonomis_tahun" label="Umur ekonomis default (tahun)" wajib tipe="number" min="1" max="100" step="1"
+                                  :nilai="$kategori->umur_ekonomis_bulan ? (int) round($kategori->umur_ekonomis_bulan / 12) : null"
+                                  petunjuk="Dalam tahun, bilangan bulat. Contoh: 4 untuk komputer, 8 untuk AC." />
                 </div>
                 <x-isian.area nama="keterangan" label="Keterangan" :nilai="$kategori->keterangan" />
                 <x-isian.centang nama="aktif" label="Kategori aktif" :nilai="$kategori->aktif ?? true" />

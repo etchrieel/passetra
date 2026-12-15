@@ -10,7 +10,6 @@
         'nilai' => (string) old('nilai_perolehan', $aset->nilai_perolehan),
         'residu' => (string) old('nilai_residu', $aset->nilai_residu),
         'saldoAwalTetap' => $aset->tanggal_saldo_awal?->format('Y-m-d'),
-        'mulaiBerikutnya' => config('passetra.penyusutan.mulai') === 'bulan_berikutnya',
         'presisi' => (int) config('passetra.penyusutan.presisi', 2),
         'daftar' => \App\Enums\KelompokPenyusutan::untukJs(),
         'disusutkan' => $pilihanKategori->mapWithKeys(fn ($k) => [(string) $k->id => (bool) $k->disusutkan])->all(),
@@ -29,37 +28,33 @@
                 return this.daftar[this.kelompok] ?? null;
             },
             tersusutkan() { return Math.max(0, (+this.nilai || 0) - (+this.residu || 0)); },
-            perBulan() {
+            perTahun() {
                 const i = this.info();
                 if (! i) return null;
                 if (! i.umur) return 0;
                 const p = 10 ** this.presisi;
-                return Math.round(this.tersusutkan() / i.umur * p) / p;
+                return Math.round(this.tersusutkan() * 12 / i.umur * p) / p;
             },
-            akhirBulan(t) { return new Date(t.getFullYear(), t.getMonth() + 1, 0); },
             saldoAwal() {
                 if (! this.tanggal) return null;
-                const perolehan = this.akhirBulan(new Date(this.tanggal + 'T00:00:00'));
+                const tahunPerolehan = new Date(this.tanggal + 'T00:00:00').getFullYear();
+                const perolehan = new Date(tahunPerolehan, 11, 31);
                 if (this.saldoAwalTetap) {
                     const tetap = new Date(this.saldoAwalTetap + 'T00:00:00');
-                    if (tetap >= perolehan) return tetap;
+                    if (tetap.getFullYear() >= tahunPerolehan) return tetap;
                 }
-                const kini = new Date();
-                const bulanLalu = new Date(kini.getFullYear(), kini.getMonth(), 0);
-                return bulanLalu > perolehan ? bulanLalu : perolehan;
+                const akhirTahunLalu = new Date(new Date().getFullYear() - 1, 11, 31);
+                return akhirTahunLalu > perolehan ? akhirTahunLalu : perolehan;
             },
             labelSaldoAwal() {
                 const s = this.saldoAwal();
-                return s ? s.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : 'akhir bulan lalu';
+                return s ? s.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '31 Desember tahun lalu';
             },
             akumulasi() {
-                const i = this.info(), s = this.saldoAwal(), pb = this.perBulan();
-                if (! i || ! s || ! i.umur || ! pb) return 0;
-                const t = new Date(this.tanggal + 'T00:00:00');
-                const mulai = t.getFullYear() * 12 + t.getMonth() + (this.mulaiBerikutnya ? 1 : 0);
-                const sampai = s.getFullYear() * 12 + s.getMonth();
-                const bulan = Math.min(Math.max(0, sampai - mulai + 1), i.umur);
-                return Math.round(Math.min(pb * bulan, this.tersusutkan()) * 100) / 100;
+                const i = this.info(), s = this.saldoAwal(), pt = this.perTahun();
+                if (! i || ! s || ! i.umur || ! pt) return 0;
+                const tahun = Math.max(0, s.getFullYear() - new Date(this.tanggal + 'T00:00:00').getFullYear());
+                return Math.round(Math.min(pt * tahun, this.tersusutkan()) * 100) / 100;
             },
             angka(x, d = 0) { return Number(x).toLocaleString('id-ID', { maximumFractionDigits: d }); },
             rupiah(x) { return x === null ? '—' : 'Rp ' + Number(x).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); },
@@ -111,7 +106,7 @@
                     <x-rincian-item label="Nilai residu"><x-uang :nilai="$aset->nilai_residu" /></x-rincian-item>
                     @php $kelompokAset = $aset->kelompok_penyusutan ?? \App\Enums\KelompokPenyusutan::dariUmur($aset->umur_ekonomis_bulan); @endphp
                     <x-rincian-item label="Kategori penyusutan">{{ $kelompokAset?->teksPilihan() ?? '—' }}</x-rincian-item>
-                    <x-rincian-item label="Masa manfaat">{{ $aset->umur_ekonomis_bulan }} bulan</x-rincian-item>
+                    <x-rincian-item label="Masa manfaat">{{ str_replace('.', ',', (string) $aset->umurEkonomisTahun()) }} tahun</x-rincian-item>
                     <x-rincian-item label="Akumulasi penyusutan awal"><x-uang :nilai="$aset->akumulasi_penyusutan_awal" /></x-rincian-item>
                     <x-rincian-item label="Nilai buku saat ini"><x-uang :nilai="$aset->nilaiBuku()" /></x-rincian-item>
                 </x-rincian>
@@ -153,17 +148,17 @@
                         <p class="label">Hasil perhitungan otomatis</p>
                         <dl class="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-lg border border-garis-tegas bg-latar-tabel px-4 py-3 text-sm">
                             <dt class="text-teks-sekunder">Masa manfaat</dt>
-                            <dd class="text-right font-semibold" x-text="info() ? info().tahun + ' tahun (' + info().umur + ' bulan)' : '—'">—</dd>
+                            <dd class="text-right font-semibold" x-text="info() ? info().tahun + ' tahun' : '—'">—</dd>
                             <dt class="text-teks-sekunder">Tarif per tahun</dt>
                             <dd class="text-right font-semibold" x-text="info() && info().umur ? angka(info().tarif, 2) + '%' : '—'">—</dd>
-                            <dt class="text-teks-sekunder">Penyusutan per bulan</dt>
-                            <dd class="angka text-right font-semibold" x-text="rupiah(perBulan())">—</dd>
+                            <dt class="text-teks-sekunder">Penyusutan per tahun</dt>
+                            <dd class="angka text-right font-semibold" x-text="rupiah(perTahun())">—</dd>
                             <dt class="text-teks-sekunder">Akumulasi s.d. <span x-text="labelSaldoAwal()"></span></dt>
                             <dd class="angka text-right font-semibold" x-text="rupiah(akumulasi())">—</dd>
                             <dt class="border-t border-garis-tegas pt-1.5 font-semibold">Nilai buku awal</dt>
                             <dd class="angka border-t border-garis-tegas pt-1.5 text-right font-bold text-aksi" x-text="rupiah(Math.max(0, (+nilai || 0) - akumulasi()))">—</dd>
                         </dl>
-                        <p class="mt-1 text-xs text-teks-redup">Metode garis lurus, mulai bulan setelah perolehan. Penyusutan berikutnya dicatat otomatis tiap bulan.</p>
+                        <p class="mt-1 text-xs text-teks-redup">Metode garis lurus per tahun; tahun perolehan tidak disusutkan, penuh mulai tahun berikutnya. Penyusutan berikutnya dicatat otomatis setiap 31 Desember.</p>
                     </div>
 
                     <details class="rounded-lg border border-garis-tegas md:col-span-2">

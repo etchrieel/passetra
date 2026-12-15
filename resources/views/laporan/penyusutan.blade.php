@@ -13,20 +13,20 @@
     @if ($data['jumlah'] === 0)
         <section class="kartu">
             <x-daftar.kosong judul="Belum ada penyusutan pada periode ini"
-                             pesan="Penyusutan berjalan otomatis setiap bulan atau dapat dijalankan dari Transaksi → Penyusutan. Pastikan akun beban penyusutan dan akumulasi pada kategori sudah diatur."
+                             pesan="Penyusutan berjalan otomatis setiap 1 Januari untuk tahun sebelumnya atau dapat dijalankan dari Transaksi → Penyusutan. Pastikan akun beban penyusutan dan akumulasi pada kategori sudah diatur."
                              ikon="arrow-trending-down" />
         </section>
     @else
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
-            <x-kartu judul="Rekap per bulan" class="xl:col-span-1">
+            <x-kartu judul="Rekap per tahun" class="xl:col-span-1">
                 <table class="w-full text-sm">
-                    <caption class="sr-only">Rekap penyusutan per bulan</caption>
+                    <caption class="sr-only">Rekap penyusutan per tahun</caption>
                     <thead class="border-b border-garis text-left text-teks-sekunder">
-                        <tr><th scope="col" class="py-2 pr-3">Periode</th><th scope="col" class="py-2 pr-3 text-right">Aset</th><th scope="col" class="py-2 text-right">Penyusutan</th></tr>
+                        <tr><th scope="col" class="py-2 pr-3">Tahun</th><th scope="col" class="py-2 pr-3 text-right">Aset</th><th scope="col" class="py-2 text-right">Penyusutan</th></tr>
                     </thead>
                     <tbody class="divide-y divide-garis">
-                        @foreach ($data['rekap_periode'] as $bulan => $r)
-                            <tr><td class="py-2 pr-3 angka">{{ $bulan }}</td><td class="py-2 pr-3 text-right angka">{{ $r['jumlah_aset'] }}</td><td class="py-2 text-right"><x-uang :nilai="$r['nilai_sen'] / 100" /></td></tr>
+                        @foreach ($data['rekap_periode'] as $tahun => $r)
+                            <tr><td class="py-2 pr-3 angka">{{ $tahun }}</td><td class="py-2 pr-3 text-right angka">{{ $r['jumlah_aset'] }}</td><td class="py-2 text-right"><x-uang :nilai="$r['nilai_sen'] / 100" /></td></tr>
                         @endforeach
                     </tbody>
                     <tfoot class="font-bold">
@@ -41,7 +41,7 @@
                         <caption class="sr-only">{{ $judul }} — {{ $periode->label() }}</caption>
                         <thead class="bg-latar text-left text-teks-sekunder">
                             <tr>
-                                <th scope="col" class="px-4 py-3">Periode</th>
+                                <th scope="col" class="px-4 py-3">Tahun</th>
                                 <th scope="col" class="px-4 py-3">Aset</th>
                                 <th scope="col" class="px-4 py-3 text-right">Penyusutan</th>
                                 <th scope="col" class="px-4 py-3 text-right">Akumulasi</th>

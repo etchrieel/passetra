@@ -177,7 +177,7 @@
                                 <tr>
                                     <td></td>
                                     <td colspan="5" class="px-2 pb-3">
-                                        <details class="text-sm" @if ($errors->has("baris.$i.ruangan_id") || $errors->has("baris.$i.nilai_residu_satuan") || $errors->has("baris.$i.umur_ekonomis_bulan")) open @endif>
+                                        <details class="text-sm" @if ($errors->has("baris.$i.ruangan_id") || $errors->has("baris.$i.nilai_residu_satuan") || $errors->has("baris.$i.umur_ekonomis_tahun")) open @endif>
                                             <summary class="inline-flex min-h-9 cursor-pointer items-center text-xs font-semibold text-teks-sekunder hover:text-aksi">Rincian baris {{ $n }}: ruangan tujuan (wajib), merek, spesifikasi, umur, residu</summary>
                                             <div class="mt-2 grid grid-cols-1 gap-3 md:grid-cols-5">
                                                 <div>
@@ -199,10 +199,10 @@
                                                 </div>
                                                 <div>
                                                     @php $katDipilih = $this->kategori->firstWhere('id', (int) ($b['kategori_aset_id'] ?? 0)); @endphp
-                                                    <label for="baris-{{ $i }}-umur" class="label">Umur ekonomis (bln) @if ($katDipilih?->disusutkan)<span class="text-bahaya" aria-hidden="true">*</span>@endif</label>
-                                                    <input id="baris-{{ $i }}-umur" type="number" min="1" name="baris[{{ $i }}][umur_ekonomis_bulan]" wire:model="baris.{{ $i }}.umur_ekonomis_bulan" class="isian"
-                                                           placeholder="{{ $katDipilih?->umur_ekonomis_bulan ? 'Default '.$katDipilih->umur_ekonomis_bulan : 'Default kategori' }}">
-                                                    <x-isian.galat :kunci="'baris.'.$i.'.umur_ekonomis_bulan'" :id="'baris-'.$i.'-umur'" />
+                                                    <label for="baris-{{ $i }}-umur" class="label">Umur ekonomis (tahun) @if ($katDipilih?->disusutkan)<span class="text-bahaya" aria-hidden="true">*</span>@endif</label>
+                                                    <input id="baris-{{ $i }}-umur" type="number" min="1" max="100" step="1" name="baris[{{ $i }}][umur_ekonomis_tahun]" wire:model="baris.{{ $i }}.umur_ekonomis_tahun" class="isian"
+                                                           placeholder="{{ $katDipilih?->umur_ekonomis_bulan ? 'Default '.(int) round($katDipilih->umur_ekonomis_bulan / 12).' tahun' : 'Default kategori' }}">
+                                                    <x-isian.galat :kunci="'baris.'.$i.'.umur_ekonomis_tahun'" :id="'baris-'.$i.'-umur'" />
                                                 </div>
                                                 <div>
                                                     <label for="baris-{{ $i }}-residu" class="label">Residu per unit (Rp) <span class="text-bahaya" aria-hidden="true">*</span></label>

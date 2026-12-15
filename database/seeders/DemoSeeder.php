@@ -143,12 +143,9 @@ class DemoSeeder extends Seeder
         $pengadaanService->terimaBarang($pengadaan, $hariIni->copy()->subDays(8)->toDateString(), $this->sarpras);
         $pengadaanService->bayar($pengadaan, $hariIni->copy()->subDays(6)->toDateString(), 'BKT-DEMO-001', $this->sarpras);
 
-        // 2) Penyusutan tiga bulan terakhir (aset lama mulai setelah tanggal saldo awal).
-        $penyusutan = app(PenyusutanService::class);
-        foreach ([3, 2, 1] as $mundur) {
-            $hasil = $penyusutan->jalankan($hariIni->copy()->startOfMonth()->subMonths($mundur)->format('Y-m'), $this->sarpras);
-            $this->command?->info($hasil->ringkasan());
-        }
+        // 2) Penyusutan tahunan untuk tahun terakhir yang boleh diproses.
+        $hasil = app(PenyusutanService::class)->jalankan(PenyusutanService::tahunTerakhirBolehDiproses(), $this->sarpras);
+        $this->command?->info($hasil->ringkasan());
 
         // 3) Perbaikan selesai berbiaya: satu jurnal Diposting, satu jurnal DRAF.
         $asetLengkap = $this->asetBaru($kategori['lengkap'][2], $ruangan, $sumberDana);

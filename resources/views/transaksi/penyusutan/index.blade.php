@@ -10,13 +10,13 @@
 
 <x-layouts.app judul="Penyusutan" :remah="[['label' => 'Transaksi'], ['label' => 'Penyusutan']]">
     @can('jalankan', \App\Models\Penyusutan::class)
-        <x-kartu judul="Jalankan penyusutan bulanan"
-                 keterangan="Metode garis lurus. Otomatis berjalan tiap tanggal {{ config('passetra.penyusutan.jadwal_tanggal') }} pukul {{ config('passetra.penyusutan.jadwal_jam') }} untuk bulan sebelumnya. Satu periode tidak pernah disusutkan dua kali; nilai buku tidak turun di bawah nilai residu.">
+        <x-kartu judul="Jalankan penyusutan tahunan"
+                 keterangan="Metode garis lurus, diproses dan dijurnal setahun sekali per 31 Desember. Otomatis berjalan tiap {{ config('passetra.penyusutan.jadwal_tanggal') }} Januari pukul {{ config('passetra.penyusutan.jadwal_jam') }} untuk tahun sebelumnya; tahun berjalan dapat dijalankan manual mulai Desember. Aset yang diperoleh di tengah tahun hanya disusutkan sejak bulan berikutnya. Satu tahun tidak pernah disusutkan dua kali; nilai buku tidak turun di bawah nilai residu.">
             <form method="POST" action="{{ route('transaksi.penyusutan.jalankan') }}" novalidate class="flex flex-wrap items-end gap-4"
-                  x-data @submit.prevent="$dispatch('konfirmasi', { pesan: 'Jalankan penyusutan untuk periode ' + $el.periode.value + '? Jurnal akan dibentuk untuk setiap aset.', form: $el })">
+                  x-data @submit.prevent="$dispatch('konfirmasi', { pesan: 'Jalankan penyusutan tahun ' + $el.periode.value + '? Jurnal akan dibentuk untuk setiap aset.', form: $el })">
                 @csrf
-                <x-isian.teks nama="periode" label="Periode (bulan)" tipe="month" :nilai="\App\Services\PenyusutanService::periodeBulanLalu()"
-                              max="{{ now()->format('Y-m') }}" wajib />
+                <x-isian.teks nama="periode" label="Tahun" tipe="number" :nilai="\App\Services\PenyusutanService::tahunTerakhirBolehDiproses()"
+                              min="2000" max="{{ \App\Services\PenyusutanService::tahunTerakhirBolehDiproses() }}" step="1" class="w-40" wajib />
                 <button type="submit" class="tombol-utama"><x-ikon nama="play" class="h-5 w-5" /> Jalankan</button>
             </form>
         </x-kartu>
@@ -42,10 +42,10 @@
 
     <x-daftar.filter :aksi="route('transaksi.penyusutan.index')" :chip="$chip" placeholderCari="Kode atau nama aset">
         <div>
-            <label for="filter-periode" class="label">Periode</label>
+            <label for="filter-periode" class="label">Tahun</label>
             <select id="filter-periode" name="periode" class="isian min-w-36">
                 @foreach ($opsiPeriode as $nilai => $teks)
-                    <option value="{{ $nilai }}" @selected($periode === $nilai)>{{ $teks }}</option>
+                    <option value="{{ $nilai }}" @selected($periode === (string) $nilai)>{{ $teks }}</option>
                 @endforeach
             </select>
         </div>
@@ -53,10 +53,10 @@
     </x-daftar.filter>
 
     <p class="text-sm text-teks-sekunder">
-        Total penyusutan periode <strong class="text-teks">{{ $periode }}</strong>: <strong class="text-teks"><x-uang :nilai="$totalPeriode" /></strong>
+        Total penyusutan tahun <strong class="text-teks">{{ $periode }}</strong>: <strong class="text-teks"><x-uang :nilai="$totalPeriode" /></strong>
     </p>
 
-    <x-daftar.tabel :data="$penyusutan" :keterangan="'Penyusutan periode '.$periode">
+    <x-daftar.tabel :data="$penyusutan" :keterangan="'Penyusutan tahun '.$periode">
         <x-slot:kepala>
             <tr>
                 <th scope="col" class="px-5 py-3 font-semibold">Aset</th>
@@ -77,13 +77,14 @@
                 <td class="px-5 py-3 text-right"><x-uang :nilai="$p->nilai_buku_sesudah" /></td>
                 <td class="px-5 py-3">
                     @if ($p->jurnal)<a href="{{ route('jurnal.show', $p->jurnal) }}" class="tautan">{{ $p->jurnal->nomor }}</a>@else — @endif
+                    @if ($p->jumlah_baris > 1)<span class="block text-xs text-teks-redup">gabungan {{ $p->jumlah_baris }} jurnal</span>@endif
                 </td>
             </tr>
         @endforeach
 
         <x-slot:kosong>
-            <x-daftar.kosong :judul="'Belum ada penyusutan periode '.$periode"
-                             pesan="Penyusutan berjalan otomatis setiap bulan, atau jalankan manual di atas. Pastikan aset dan akun beban penyusutan & akumulasi pada kategori sudah diatur."
+            <x-daftar.kosong :judul="'Belum ada penyusutan tahun '.$periode"
+                             pesan="Penyusutan berjalan otomatis setiap Januari untuk tahun sebelumnya, atau jalankan manual di atas. Pastikan aset dan akun beban penyusutan & akumulasi pada kategori sudah diatur."
                              :difilter="$difilter" :aturUlang="route('transaksi.penyusutan.index', ['periode' => $periode])" ikon="arrow-trending-down" />
         </x-slot:kosong>
     </x-daftar.tabel>
