@@ -80,6 +80,32 @@ class PenghapusanTest extends TestCase
         $this->assertSame('1200000.00', $detail[$this->akunAset->id]->kredit);
     }
 
+    public function test_tanggal_usul_tidak_boleh_sebelum_hari_ini(): void
+    {
+        $aset = $this->buatAset();
+        $data = fn (string $tanggal) => ['aset_id' => $aset->id, 'tanggal_usul' => $tanggal, 'alasan' => 'Rusak berat uji'];
+        $kemarin = now()->subDay()->toDateString();
+
+        $this->actingAs($this->sarpras)
+            ->post(route('transaksi.penghapusan.store'), $data($kemarin))
+            ->assertSessionHasErrors('tanggal_usul');
+        $this->assertStringStartsWith('Tanggal usul tidak boleh sebelum tanggal hari ini', session('errors')->first('tanggal_usul'));
+        $this->assertSame(0, \App\Models\Penghapusan::query()->count());
+
+        $this->post(route('transaksi.penghapusan.store'), $data(now()->toDateString()))
+            ->assertSessionHasNoErrors();
+
+        // Tanggal sesudah hari ini diterima, dan usulan lama boleh diubah selama tanggalnya tetap.
+        $usulan = \App\Models\Penghapusan::query()->sole();
+        $this->put(route('transaksi.penghapusan.update', $usulan), $data(now()->addDay()->toDateString()))
+            ->assertSessionHasNoErrors();
+        $usulan->refresh()->forceFill(['tanggal_usul' => $kemarin])->save();
+        $this->put(route('transaksi.penghapusan.update', $usulan), $data($kemarin))
+            ->assertSessionHasNoErrors();
+        $this->put(route('transaksi.penghapusan.update', $usulan), $data(now()->subDays(2)->toDateString()))
+            ->assertSessionHasErrors('tanggal_usul');
+    }
+
     public function test_ditolak_tidak_mengubah_aset(): void
     {
         $aset = $this->buatAset();

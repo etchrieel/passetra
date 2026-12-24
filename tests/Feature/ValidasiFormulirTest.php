@@ -68,14 +68,11 @@ class ValidasiFormulirTest extends TestCase
 
     public function test_tanggal_hari_ini_ditulis_ramah_pengguna(): void
     {
-        $aset = $this->buatAset();
         $this->actingAs($this->sarpras)
-            ->post(route('transaksi.penghapusan.store'), [
-                'aset_id' => $aset->id, 'tanggal_usul' => now()->addDay()->toDateString(), 'alasan' => 'Rusak total',
-            ])
-            ->assertSessionHasErrors('tanggal_usul');
+            ->post(route('transaksi.pengadaan.store'), ['tanggal' => now()->addDay()->toDateString()])
+            ->assertSessionHasErrors('tanggal');
 
-        $this->assertStringStartsWith('Tanggal usul tidak boleh melewati tanggal hari ini.', $this->galat('tanggal_usul'));
+        $this->assertStringStartsWith('Tanggal pengadaan tidak boleh melewati tanggal hari ini.', $this->galat('tanggal'));
     }
 
     public function test_validator_impor_juga_berbahasa_indonesia(): void
