@@ -133,4 +133,9 @@ class Pengadaan extends Model
     {
         return $this->status->bolehDiubah();
     }
+
+    public function bolehDihapus(): bool
+    {
+        return $this->status->bolehDihapus();
+    }
 }

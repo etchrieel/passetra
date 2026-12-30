@@ -38,12 +38,19 @@ class PengadaanService
     {
         return DB::transaction(function () use ($data, $baris, $oleh) {
             $tanggal = Carbon::parse($data['tanggal']);
+            $nomor = $this->penomoran->berikutnyaTanpaLoncat(
+                'pengadaan',
+                $tanggal,
+                $this->nomorTerpakaiPeriode($tanggal),
+            );
+            $idBerikutnya = $this->idBerikutnyaTersedia();
 
             $pengadaan = new Pengadaan(array_merge($this->ambilHeader($data), [
-                'nomor' => $this->penomoran->berikutnya('pengadaan', $tanggal),
+                'nomor' => $nomor,
                 'dibuat_oleh' => $oleh->id,
                 'total' => 0,
             ]));
+            $pengadaan->forceFill(['id' => $idBerikutnya]);
             $pengadaan->save();
 
             $this->simpanBaris($pengadaan, $baris);
@@ -67,13 +74,30 @@ class PengadaanService
         });
     }
 
+    /** Boleh dihapus selama belum dikonfirmasi Kepala Sekolah (Draf atau Diajukan). */
     public function hapus(Pengadaan $pengadaan): void
     {
         DB::transaction(function () use ($pengadaan) {
             $pengadaan = $this->kunci($pengadaan);
-            $this->pastikanDraf($pengadaan, 'dihapus');
+
+            if (! $pengadaan->bolehDihapus()) {
+                throw new AturanBisnisException(
+                    "Pengadaan {$pengadaan->nomor} berstatus \"{$pengadaan->status->label()}\" sehingga tidak dapat dihapus. "
+                    .'Hanya pengadaan berstatus Draf atau Diajukan (belum dikonfirmasi Kepala Sekolah) yang dapat dihapus.'
+                );
+            }
+
+            $tanggal = $pengadaan->tanggal;
             $pengadaan->delete();
+
+            $this->penomoran->selaraskan(
+                'pengadaan',
+                $tanggal,
+                $this->nomorTerpakaiPeriode($tanggal),
+            );
         });
+
+        $this->selaraskanAutoIncrement();
     }
 
     /** Draf → Diajukan. Ditolak bila saldo sumber dana kurang dari total. */
@@ -218,6 +242,49 @@ class PengadaanService
     private function kunci(Pengadaan $pengadaan): Pengadaan
     {
         return Pengadaan::query()->whereKey($pengadaan->getKey())->lockForUpdate()->firstOrFail();
+    }
+
+    /** @return array<int, string> */
+    private function nomorTerpakaiPeriode(Carbon $tanggal): array
+    {
+        $reset = config('passetra.penomoran.pengadaan.reset', 'tahunan');
+
+        return Pengadaan::query()
+            ->when($reset === 'tahunan', fn ($q) => $q->whereYear('tanggal', $tanggal->year))
+            ->when($reset === 'bulanan', fn ($q) => $q->whereYear('tanggal', $tanggal->year)->whereMonth('tanggal', $tanggal->month))
+            ->pluck('nomor')
+            ->all();
+    }
+
+    /** Cari ID positif terkecil yang belum dipakai agar penghapusan tidak melompati ID. */
+    private function idBerikutnyaTersedia(): int
+    {
+        $terpakai = Pengadaan::query()->orderBy('id')->pluck('id')->all();
+        $kandidat = 1;
+
+        foreach ($terpakai as $id) {
+            $id = (int) $id;
+            if ($id < $kandidat) {
+                continue;
+            }
+            if ($id === $kandidat) {
+                $kandidat++;
+            } else {
+                break;
+            }
+        }
+
+        return $kandidat;
+    }
+
+    private function selaraskanAutoIncrement(): void
+    {
+        if (DB::transactionLevel() > 0 || ! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            return;
+        }
+
+        $berikutnya = ((int) Pengadaan::query()->max('id')) + 1;
+        DB::statement("ALTER TABLE pengadaan AUTO_INCREMENT = {$berikutnya}");
     }
 
     private function pastikanDraf(Pengadaan $pengadaan, string $aksi): void

@@ -21,8 +21,9 @@
             <a href="{{ route('transaksi.pengadaan.edit', $pengadaan) }}" class="tombol-sekunder">Ubah draf</a>
         @endcan
         @can('delete', $pengadaan)
-            <x-tombol-konfirmasi :aksi="route('transaksi.pengadaan.destroy', $pengadaan)" metode="DELETE" varian="bahaya" label="Hapus draf"
-                                 :pesan="'Hapus draf pengadaan '.$pengadaan->nomor.'?'" />
+            <x-tombol-konfirmasi :aksi="route('transaksi.pengadaan.destroy', $pengadaan)" metode="DELETE" varian="bahaya" ikon="trash"
+                                 :label="$s === \App\Enums\StatusPengadaan::Draf ? 'Hapus draf' : 'Hapus pengajuan'"
+                                 :pesan="$s === \App\Enums\StatusPengadaan::Draf ? 'Hapus draf pengadaan '.$pengadaan->nomor.'?' : 'Hapus pengajuan pengadaan '.$pengadaan->nomor.'? Pengadaan ini belum dikonfirmasi Kepala Sekolah.'" />
         @endcan
         @can('ajukan', $pengadaan)
             <x-tombol-konfirmasi :aksi="route('transaksi.pengadaan.ajukan', $pengadaan)" label="Ajukan ke Kepala Sekolah" ikon="paper-airplane"
@@ -148,27 +149,29 @@
             <form method="POST" action="{{ route('transaksi.pengadaan.terima-barang', $pengadaan) }}" novalidate class="space-y-4"
                   x-data @submit.prevent="$dispatch('konfirmasi', { pesan: 'Catat barang diterima? {{ $pengadaan->detail->sum('jumlah') }} aset baru akan dibuat.', form: $el })">
                 @csrf
-                <table class="w-full text-sm">
-                    <caption class="sr-only">Rincian aset yang akan dibuat</caption>
-                    <thead class="border-b border-garis text-left text-teks-sekunder">
-                        <tr>
-                            <th scope="col" class="py-2 pr-4">Barang</th>
-                            <th scope="col" class="py-2 pr-4">Kategori (awal kode)</th>
-                            <th scope="col" class="py-2 pr-4 text-right">Unit → aset baru</th>
-                            <th scope="col" class="py-2 text-right">Nilai per aset</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-garis">
-                        @foreach ($pengadaan->detail as $d)
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <caption class="sr-only">Rincian aset yang akan dibuat</caption>
+                        <thead class="border-b border-garis text-left text-teks-sekunder">
                             <tr>
-                                <td class="py-2 pr-4">{{ $d->nama_barang }}</td>
-                                <td class="py-2 pr-4">{{ $d->kategori->nama }} ({{ $d->kategori->kode }}.…)</td>
-                                <td class="py-2 pr-4 text-right angka">{{ $d->jumlah }}</td>
-                                <td class="py-2 text-right"><x-uang :nilai="$d->harga_satuan" /></td>
+                                <th scope="col" class="py-2 pr-4">Barang</th>
+                                <th scope="col" class="py-2 pr-4">Kategori (awal kode)</th>
+                                <th scope="col" class="py-2 pr-4 text-right">Unit → aset baru</th>
+                                <th scope="col" class="py-2 text-right">Nilai per aset</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-garis">
+                            @foreach ($pengadaan->detail as $d)
+                                <tr>
+                                    <td class="py-2 pr-4">{{ $d->nama_barang }}</td>
+                                    <td class="py-2 pr-4">{{ $d->kategori->nama }} ({{ $d->kategori->kode }}.…)</td>
+                                    <td class="py-2 pr-4 text-right angka">{{ $d->jumlah }}</td>
+                                    <td class="py-2 text-right"><x-uang :nilai="$d->harga_satuan" /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
                 <x-isian.teks nama="tanggal_diterima" label="Tanggal barang diterima" tipe="date" :nilai="now()->toDateString()" wajib class="max-w-xs" />
                 <button type="submit" class="tombol-utama"><x-ikon nama="inbox-arrow-down" class="h-5 w-5" /> Catat barang diterima</button>
             </form>

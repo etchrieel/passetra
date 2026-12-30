@@ -44,7 +44,11 @@ class FormPengadaan extends Component
         $pengadaan = $pengadaan?->exists ? $pengadaan : null;
         $this->pengadaanId = $pengadaan?->id;
 
-        $this->tanggal = (string) old('tanggal', $pengadaan?->tanggal?->toDateString() ?? now()->toDateString());
+        $tanggalAwal = (string) old('tanggal', $pengadaan?->tanggal?->format('d-m-Y') ?? now()->format('d-m-Y'));
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $tanggalAwal, $m)) {
+            $tanggalAwal = "{$m[3]}-{$m[2]}-{$m[1]}";
+        }
+        $this->tanggal = $tanggalAwal;
         $this->unit_pemohon = (string) old('unit_pemohon', $pengadaan?->unit_pemohon ?? '');
         $this->keperluan = (string) old('keperluan', $pengadaan?->keperluan ?? '');
         $this->sumber_dana_id = (string) old('sumber_dana_id', $pengadaan?->sumber_dana_id ?? '');

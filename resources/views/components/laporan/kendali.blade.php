@@ -5,25 +5,25 @@
 ])
 
 {{-- Panel "Filter laporan" (prototipe S3): rentang tanggal + pilih cepat (segmen) + filter tambahan (slot). --}}
-<section aria-labelledby="judul-filter-laporan" class="kartu p-5">
+<section aria-labelledby="judul-filter-laporan" class="kartu p-4 sm:p-5">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 id="judul-filter-laporan" class="flex items-center gap-2 text-sm font-bold"><x-ikon nama="funnel" class="h-4 w-4 text-aksi" /> Filter laporan</h2>
         <p class="text-xs text-teks-sekunder">Menampilkan: <strong class="text-teks">{{ $periode->label() }}</strong></p>
     </div>
     <form method="GET" action="{{ $aksi }}" class="flex flex-wrap items-end gap-4">
-        <div>
+        <div class="w-full sm:w-auto">
             <span class="label" id="label-periode">Periode</span>
-            <div class="flex items-center gap-2" role="group" aria-labelledby="label-periode">
+            <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap" role="group" aria-labelledby="label-periode">
                 <label for="isian-dari" class="sr-only">Dari tanggal</label>
-                <input id="isian-dari" type="date" name="dari" value="{{ $periode->dari }}" class="isian isian-aktif w-40">
+                <input id="isian-dari" type="date" name="dari" value="{{ $periode->dari }}" class="isian isian-aktif min-w-0 flex-1 sm:w-40 sm:flex-none">
                 <span class="text-xs text-teks-sekunder" aria-hidden="true">s.d.</span>
                 <label for="isian-sampai" class="sr-only">Sampai tanggal</label>
-                <input id="isian-sampai" type="date" name="sampai" value="{{ $periode->sampai }}" class="isian isian-aktif w-40">
+                <input id="isian-sampai" type="date" name="sampai" value="{{ $periode->sampai }}" class="isian isian-aktif min-w-0 flex-1 sm:w-40 sm:flex-none">
             </div>
         </div>
-        <fieldset>
+        <fieldset class="w-full sm:w-auto">
             <legend class="label">Pilih cepat</legend>
-            <div class="flex rounded-lg border border-garis-tegas bg-latar-tabel p-0.5">
+            <div class="flex flex-wrap gap-0.5 rounded-lg border border-garis-tegas bg-latar-tabel p-0.5">
                 @foreach (\App\Support\FilterPeriode::PILIHAN_LAPORAN as $kunci)
                     <a href="{{ request()->fullUrlWithQuery(['periode_cepat' => $kunci, 'dari' => null, 'sampai' => null, 'format' => null]) }}"
                        @if ($periode->cepat === $kunci) aria-current="true" @endif

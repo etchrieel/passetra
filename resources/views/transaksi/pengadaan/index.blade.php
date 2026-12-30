@@ -30,18 +30,30 @@
                 <th scope="col" class="px-5 py-3 text-right font-semibold">Baris</th>
                 <th scope="col" class="px-5 py-3 text-right font-semibold">Total</th>
                 <th scope="col" class="px-5 py-3 font-semibold">Status</th>
+                <th scope="col" class="px-5 py-3 text-right font-semibold">Aksi</th>
             </tr>
         </x-slot:kepala>
 
         @foreach ($pengadaan as $p)
             <tr>
                 <td class="px-5 py-3 font-semibold"><a href="{{ route('transaksi.pengadaan.show', $p) }}" class="tautan">{{ $p->nomor }}</a></td>
-                <td class="px-5 py-3">{{ $p->tanggal->format('d-m-Y') }}</td>
+                <td class="whitespace-nowrap px-5 py-3">{{ $p->tanggal->format('d-m-Y') }}</td>
                 <td class="px-5 py-3">{{ $p->unit_pemohon }}</td>
                 <td class="px-5 py-3">{{ $p->sumberDana->nama }}</td>
                 <td class="px-5 py-3 text-right angka">{{ $p->detail_count }}</td>
-                <td class="px-5 py-3 text-right"><x-uang :nilai="$p->total" /></td>
+                <td class="whitespace-nowrap px-5 py-3 text-right"><x-uang :nilai="$p->total" /></td>
                 <td class="px-5 py-3"><x-status :tampilan="$p->status" /></td>
+                <td class="px-5 py-3">
+                    <div class="flex justify-end gap-1">
+                        <a href="{{ route('transaksi.pengadaan.show', $p) }}" class="tombol-teks text-teks-sekunder">
+                            <x-ikon nama="eye" class="h-4 w-4" /> Lihat<span class="sr-only"> {{ $p->nomor }}</span>
+                        </a>
+                        @can('delete', $p)
+                            <x-tombol-konfirmasi :aksi="route('transaksi.pengadaan.destroy', $p)" metode="DELETE" varian="teks" ikon="trash" label="Hapus"
+                                                 :pesan="$p->status === \App\Enums\StatusPengadaan::Draf ? 'Hapus draf pengadaan '.$p->nomor.'?' : 'Hapus pengajuan pengadaan '.$p->nomor.'? Pengadaan ini belum dikonfirmasi Kepala Sekolah.'" />
+                        @endcan
+                    </div>
+                </td>
             </tr>
         @endforeach
 

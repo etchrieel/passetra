@@ -10,9 +10,9 @@
             <h2 id="judul-pratinjau-dokumen" class="flex items-center gap-2 text-sm font-bold"><x-ikon nama="document-text" class="h-4 w-4 text-aksi" /> Pratinjau laporan</h2>
             <p class="text-xs text-teks-redup">Tampilan ini sama dengan hasil cetak PDF. Nomor laporan diberikan saat dicetak.</p>
         </div>
-        <div class="bg-latar px-6 py-6">
+        <div class="bg-latar px-2 py-3 sm:px-6 sm:py-6">
             <iframe src="{{ request()->fullUrlWithQuery(['format' => 'pratinjau']) }}" title="Pratinjau dokumen Laporan Manajemen Aset"
-                    class="mx-auto block h-[1100px] w-full max-w-[794px] rounded-sm bg-white shadow-lg"></iframe>
+                    class="mx-auto block h-[65vh] min-h-[480px] w-full max-w-[794px] rounded-sm bg-white shadow-lg sm:h-[1100px]"></iframe>
         </div>
     </section>
 
@@ -39,17 +39,19 @@
             </dl>
         </x-kartu>
         <x-kartu judul="Aset per kategori">
-            <table class="w-full text-sm">
-                <caption class="sr-only">Aset per kategori</caption>
-                <thead class="border-b border-garis text-left text-teks-sekunder"><tr><th scope="col" class="py-1">Kategori</th><th scope="col" class="py-1 text-right">Jumlah</th><th scope="col" class="py-1 text-right">Nilai</th></tr></thead>
-                <tbody class="divide-y divide-garis">
-                    @forelse ($a['per_kategori'] as $k)
-                        <tr><td class="py-1">{{ $k['kategori'] }}</td><td class="py-1 text-right angka">{{ $k['jumlah'] }}</td><td class="py-1 text-right"><x-uang :nilai="$k['perolehan_sen'] / 100" :sen="false" /></td></tr>
-                    @empty
-                        <tr><td colspan="3" class="py-2 text-teks-sekunder">Belum ada aset.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <caption class="sr-only">Aset per kategori</caption>
+                    <thead class="border-b border-garis text-left text-teks-sekunder"><tr><th scope="col" class="py-1">Kategori</th><th scope="col" class="py-1 text-right">Jumlah</th><th scope="col" class="py-1 text-right">Nilai</th></tr></thead>
+                    <tbody class="divide-y divide-garis">
+                        @forelse ($a['per_kategori'] as $k)
+                            <tr><td class="py-1">{{ $k['kategori'] }}</td><td class="py-1 text-right angka">{{ $k['jumlah'] }}</td><td class="py-1 text-right"><x-uang :nilai="$k['perolehan_sen'] / 100" :sen="false" /></td></tr>
+                        @empty
+                            <tr><td colspan="3" class="py-2 text-teks-sekunder">Belum ada aset.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </x-kartu>
     </div>
 
@@ -92,23 +94,25 @@
         @if ($data['peminjaman']['terlambat']->isEmpty())
             <p class="flex items-center gap-2 text-sm text-berhasil"><x-ikon nama="check-circle" class="h-5 w-5" /> Tidak ada peminjaman yang terlambat.</p>
         @else
-            <table class="w-full text-sm">
-                <caption class="sr-only">Peminjaman terlambat</caption>
-                <thead class="border-b border-garis text-left text-teks-sekunder">
-                    <tr><th scope="col" class="py-2 pr-4">Nomor</th><th scope="col" class="py-2 pr-4">Peminjam</th><th scope="col" class="py-2 pr-4">Jatuh tempo</th><th scope="col" class="py-2 pr-4 text-right">Terlambat</th><th scope="col" class="py-2">Aset</th></tr>
-                </thead>
-                <tbody class="divide-y divide-garis">
-                    @foreach ($data['peminjaman']['terlambat'] as $p)
-                        <tr>
-                            <td class="py-2 pr-4"><a href="{{ route('transaksi.peminjaman.show', $p) }}" class="tautan">{{ $p->nomor }}</a></td>
-                            <td class="py-2 pr-4">{{ $p->peminjam->nama }} ({{ $p->peminjam->jenis->label() }})</td>
-                            <td class="py-2 pr-4">{{ $p->tanggal_jatuh_tempo->format('d-m-Y') }}</td>
-                            <td class="py-2 pr-4 text-right font-semibold text-bahaya">{{ $p->hariTerlambat() }} hari</td>
-                            <td class="py-2">{{ $p->aset->pluck('kode')->implode(', ') }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <caption class="sr-only">Peminjaman terlambat</caption>
+                    <thead class="border-b border-garis text-left text-teks-sekunder">
+                        <tr><th scope="col" class="py-2 pr-4">Nomor</th><th scope="col" class="py-2 pr-4">Peminjam</th><th scope="col" class="py-2 pr-4">Jatuh tempo</th><th scope="col" class="py-2 pr-4 text-right">Terlambat</th><th scope="col" class="py-2">Aset</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-garis">
+                        @foreach ($data['peminjaman']['terlambat'] as $p)
+                            <tr>
+                                <td class="py-2 pr-4"><a href="{{ route('transaksi.peminjaman.show', $p) }}" class="tautan">{{ $p->nomor }}</a></td>
+                                <td class="py-2 pr-4">{{ $p->peminjam->nama }} ({{ $p->peminjam->jenis->label() }})</td>
+                                <td class="py-2 pr-4">{{ $p->tanggal_jatuh_tempo->format('d-m-Y') }}</td>
+                                <td class="py-2 pr-4 text-right font-semibold text-bahaya">{{ $p->hariTerlambat() }} hari</td>
+                                <td class="py-2">{{ $p->aset->pluck('kode')->implode(', ') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         @endif
     </x-kartu>
 

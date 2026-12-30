@@ -21,6 +21,18 @@ class PengadaanRequest extends PermintaanForm
         return $pengadaan ? $this->user()->can('update', $pengadaan) : $this->user()->can('create', Pengadaan::class);
     }
 
+    protected function prepareForValidation(): void
+    {
+        $tanggal = trim((string) $this->input('tanggal', ''));
+
+        // Terima format DD/MM/YYYY, DD-MM-YYYY, atau DDMMYYYY selain YYYY-MM-DD.
+        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/', $tanggal, $m)) {
+            $this->merge(['tanggal' => sprintf('%s-%02d-%02d', $m[3], (int) $m[2], (int) $m[1])]);
+        } elseif (preg_match('/^(\d{2})(\d{2})(\d{4})$/', $tanggal, $m)) {
+            $this->merge(['tanggal' => "{$m[3]}-{$m[2]}-{$m[1]}"]);
+        }
+    }
+
     public function rules(): array
     {
         return [

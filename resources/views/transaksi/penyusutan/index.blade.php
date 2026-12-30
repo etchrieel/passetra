@@ -26,24 +26,26 @@
         <section role="alert" class="kartu border-peringatan p-5">
             <h2 class="flex items-center gap-2 text-lg font-bold text-peringatan"><x-ikon nama="exclamation-triangle" class="h-5 w-5" /> Aset yang dilewati</h2>
             <p class="mt-1 text-sm text-teks-sekunder">Aset berikut tidak disusutkan pada proses terakhir. Perbaiki penyebabnya lalu jalankan ulang periode yang sama; aset yang sudah disusutkan tidak akan diulang.</p>
-            <table class="mt-3 w-full text-sm">
-                <caption class="sr-only">Aset yang dilewati saat penyusutan</caption>
-                <thead class="border-b border-garis text-left text-teks-sekunder">
-                    <tr><th scope="col" class="py-2 pr-4">Kode</th><th scope="col" class="py-2 pr-4">Nama</th><th scope="col" class="py-2">Penyebab & cara memperbaiki</th></tr>
-                </thead>
-                <tbody class="divide-y divide-garis">
-                    @foreach (session('penyusutan_dilewati') as $d)
-                        <tr><td class="py-2 pr-4 font-semibold">{{ $d['kode'] }}</td><td class="py-2 pr-4">{{ $d['nama'] }}</td><td class="py-2">{{ $d['alasan'] }}</td></tr>
-                    @endforeach
-                </tbody>
-            </table>
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-sm">
+                    <caption class="sr-only">Aset yang dilewati saat penyusutan</caption>
+                    <thead class="border-b border-garis text-left text-teks-sekunder">
+                        <tr><th scope="col" class="py-2 pr-4">Kode</th><th scope="col" class="py-2 pr-4">Nama</th><th scope="col" class="py-2">Penyebab & cara memperbaiki</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-garis">
+                        @foreach (session('penyusutan_dilewati') as $d)
+                            <tr><td class="py-2 pr-4 font-semibold">{{ $d['kode'] }}</td><td class="py-2 pr-4">{{ $d['nama'] }}</td><td class="py-2">{{ $d['alasan'] }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </section>
     @endif
 
     <x-daftar.filter :aksi="route('transaksi.penyusutan.index')" :chip="$chip" placeholderCari="Kode atau nama aset">
-        <div>
+        <div class="w-full sm:w-auto">
             <label for="filter-periode" class="label">Periode</label>
-            <select id="filter-periode" name="periode" class="isian min-w-36">
+            <select id="filter-periode" name="periode" class="isian w-full sm:min-w-36">
                 @foreach ($opsiPeriode as $nilai => $teks)
                     <option value="{{ $nilai }}" @selected($periode === $nilai)>{{ $teks }}</option>
                 @endforeach

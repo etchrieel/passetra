@@ -120,9 +120,10 @@ class PengadaanController extends Controller
     public function destroy(Pengadaan $pengadaan): RedirectResponse
     {
         $this->authorize('delete', $pengadaan);
+        $label = $pengadaan->status === StatusPengadaan::Draf ? 'Draf pengadaan' : 'Pengajuan pengadaan';
         $this->service->hapus($pengadaan);
 
-        return $this->berhasil('transaksi.pengadaan.index', [], "Draf pengadaan {$pengadaan->nomor} dihapus.");
+        return $this->berhasil('transaksi.pengadaan.index', [], "{$label} {$pengadaan->nomor} dihapus.");
     }
 
     public function ajukan(Pengadaan $pengadaan): RedirectResponse

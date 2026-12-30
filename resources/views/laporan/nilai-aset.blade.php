@@ -79,41 +79,43 @@
                 <h2 id="judul-rincian-kategori" class="text-base font-bold">Rincian per kategori</h2>
                 <p class="text-xs text-teks-redup">Nilai dalam rupiah</p>
             </div>
-            <table class="w-full text-sm">
-                <caption class="sr-only">Rincian nilai aset per kategori — {{ $periode->label() }}</caption>
-                <thead class="kepala-tabel border-y border-garis text-left">
-                    <tr>
-                        <th scope="col" class="px-5 py-2.5">Kategori</th>
-                        <th scope="col" class="px-3 py-2.5 text-right">Unit</th>
-                        <th scope="col" class="px-3 py-2.5 text-right">Nilai perolehan</th>
-                        <th scope="col" class="px-3 py-2.5 text-right">Akumulasi penyusutan</th>
-                        <th scope="col" class="px-3 py-2.5 text-right">Nilai buku</th>
-                        <th scope="col" class="px-5 py-2.5 text-right">% nilai buku</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-garis">
-                    @foreach ($perKategori as $k)
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <caption class="sr-only">Rincian nilai aset per kategori — {{ $periode->label() }}</caption>
+                    <thead class="kepala-tabel border-y border-garis text-left">
                         <tr>
-                            <th scope="row" class="px-5 py-3 text-left font-normal">{{ $k['nama'] }}</th>
-                            <td class="angka px-3 py-3 text-right">{{ $k['unit'] }}</td>
-                            <td class="angka px-3 py-3 text-right">{{ number_format($k['perolehan'], 0, ',', '.') }}</td>
-                            <td class="angka px-3 py-3 text-right">{{ number_format($k['akumulasi'], 0, ',', '.') }}</td>
-                            <td class="angka px-3 py-3 text-right font-semibold">{{ number_format($k['buku'], 0, ',', '.') }}</td>
-                            <td class="angka px-5 py-3 text-right text-teks-sekunder">{{ $k['perolehan'] > 0 ? str_replace('.', ',', round($k['buku'] / $k['perolehan'] * 100, 1)).'%' : '—' }}</td>
+                            <th scope="col" class="px-5 py-2.5">Kategori</th>
+                            <th scope="col" class="px-3 py-2.5 text-right">Unit</th>
+                            <th scope="col" class="px-3 py-2.5 text-right">Nilai perolehan</th>
+                            <th scope="col" class="px-3 py-2.5 text-right">Akumulasi penyusutan</th>
+                            <th scope="col" class="px-3 py-2.5 text-right">Nilai buku</th>
+                            <th scope="col" class="px-5 py-2.5 text-right">% nilai buku</th>
                         </tr>
-                    @endforeach
-                </tbody>
-                <tfoot class="bg-latar-tabel font-bold">
-                    <tr>
-                        <th scope="row" class="px-5 py-3 text-left">Total</th>
-                        <td class="angka px-3 py-3 text-right">{{ $data['jumlah'] }}</td>
-                        <td class="angka px-3 py-3 text-right">{{ number_format((float) $t['perolehan'], 0, ',', '.') }}</td>
-                        <td class="angka px-3 py-3 text-right">{{ number_format((float) $t['akumulasi'], 0, ',', '.') }}</td>
-                        <td class="angka px-3 py-3 text-right text-aksi">{{ number_format((float) $t['buku'], 0, ',', '.') }}</td>
-                        <td class="angka px-5 py-3 text-right">{{ $persen($t['buku']) }}</td>
-                    </tr>
-                </tfoot>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-garis">
+                        @foreach ($perKategori as $k)
+                            <tr>
+                                <th scope="row" class="px-5 py-3 text-left font-normal">{{ $k['nama'] }}</th>
+                                <td class="angka px-3 py-3 text-right">{{ $k['unit'] }}</td>
+                                <td class="angka px-3 py-3 text-right">{{ number_format($k['perolehan'], 0, ',', '.') }}</td>
+                                <td class="angka px-3 py-3 text-right">{{ number_format($k['akumulasi'], 0, ',', '.') }}</td>
+                                <td class="angka px-3 py-3 text-right font-semibold">{{ number_format($k['buku'], 0, ',', '.') }}</td>
+                                <td class="angka px-5 py-3 text-right text-teks-sekunder">{{ $k['perolehan'] > 0 ? str_replace('.', ',', round($k['buku'] / $k['perolehan'] * 100, 1)).'%' : '—' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot class="bg-latar-tabel font-bold">
+                        <tr>
+                            <th scope="row" class="px-5 py-3 text-left">Total</th>
+                            <td class="angka px-3 py-3 text-right">{{ $data['jumlah'] }}</td>
+                            <td class="angka px-3 py-3 text-right">{{ number_format((float) $t['perolehan'], 0, ',', '.') }}</td>
+                            <td class="angka px-3 py-3 text-right">{{ number_format((float) $t['akumulasi'], 0, ',', '.') }}</td>
+                            <td class="angka px-3 py-3 text-right text-aksi">{{ number_format((float) $t['buku'], 0, ',', '.') }}</td>
+                            <td class="angka px-5 py-3 text-right">{{ $persen($t['buku']) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
             <p class="flex items-center gap-2 border-t border-garis px-5 py-3 text-xs text-teks-sekunder">
                 <x-ikon nama="information-circle" class="h-4 w-4" /> Nilai buku = perolehan − akumulasi penyusutan (metode garis lurus). Penyusutan periode ini: <x-uang :nilai="$t['susut_periode']" :sen="false" />.
             </p>

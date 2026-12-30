@@ -135,6 +135,81 @@ class PengadaanTest extends TestCase
         $this->assertSame(StatusPengadaan::Disetujui, $pengadaan->refresh()->status);
     }
 
+    public function test_pengadaan_belum_dikonfirmasi_kepsek_dapat_dihapus(): void
+    {
+        // Draf dapat dihapus Sarpras.
+        $draf = $this->buatPengadaan();
+        $this->actingAs($this->sarpras)
+            ->delete(route('transaksi.pengadaan.destroy', $draf))
+            ->assertRedirect(route('transaksi.pengadaan.index'));
+        $this->assertDatabaseMissing('pengadaan', ['id' => $draf->id]);
+
+        // Diajukan (belum dikonfirmasi Kepsek) juga dapat dihapus Sarpras.
+        $diajukan = $this->buatPengadaan();
+        $this->service->ajukan($diajukan);
+
+        // Kepala Sekolah tidak menghapus, melainkan menyetujui/menolak.
+        $this->actingAs($this->kepalaSekolah)
+            ->delete(route('transaksi.pengadaan.destroy', $diajukan))
+            ->assertForbidden();
+
+        $this->actingAs($this->sarpras)
+            ->delete(route('transaksi.pengadaan.destroy', $diajukan))
+            ->assertRedirect(route('transaksi.pengadaan.index'));
+        $this->assertDatabaseMissing('pengadaan', ['id' => $diajukan->id]);
+        $this->assertDatabaseMissing('pengadaan_detail', ['pengadaan_id' => $diajukan->id]);
+    }
+
+    public function test_pengadaan_sudah_dikonfirmasi_kepsek_tidak_dapat_dihapus(): void
+    {
+        $disetujui = $this->buatPengadaan();
+        $this->service->ajukan($disetujui);
+        $this->service->setujui($disetujui, $this->kepalaSekolah);
+
+        $this->actingAs($this->sarpras)
+            ->delete(route('transaksi.pengadaan.destroy', $disetujui))
+            ->assertForbidden();
+
+        try {
+            $this->service->hapus($disetujui);
+            $this->fail('Pengadaan yang sudah disetujui seharusnya tidak dapat dihapus.');
+        } catch (AturanBisnisException $e) {
+            $this->assertStringContainsString('tidak dapat dihapus', $e->getMessage());
+        }
+
+        $ditolak = $this->buatPengadaan();
+        $this->service->ajukan($ditolak);
+        $this->service->tolak($ditolak, 'Belum prioritas', $this->kepalaSekolah);
+
+        $this->actingAs($this->sarpras)
+            ->delete(route('transaksi.pengadaan.destroy', $ditolak))
+            ->assertForbidden();
+    }
+
+    public function test_hapus_pengadaan_memakai_ulang_id_dan_nomor_pada_input_berikutnya(): void
+    {
+        $pertama = $this->buatPengadaan();
+        $kedua = $this->buatPengadaan();
+        $idKedua = $kedua->id;
+        $nomorKedua = $kedua->nomor;
+
+        // Hapus pengadaan terakhir: input berikutnya mendapat ID dan nomor yang sama persis.
+        $this->service->hapus($kedua);
+        $pengganti = $this->buatPengadaan();
+
+        $this->assertSame($idKedua, $pengganti->id);
+        $this->assertSame($nomorKedua, $pengganti->nomor);
+
+        // Hapus pengadaan di tengah (pertama): input berikutnya mengisi celah pertama tanpa tabrakan.
+        $idPertama = $pertama->id;
+        $nomorPertama = $pertama->nomor;
+        $this->service->hapus($pertama);
+        $penggantiPertama = $this->buatPengadaan();
+
+        $this->assertSame($idPertama, $penggantiPertama->id);
+        $this->assertSame($nomorPertama, $penggantiPertama->nomor);
+    }
+
     public function test_form_menampilkan_kesalahan_di_bawah_isian(): void
     {
         $this->actingAs($this->sarpras)

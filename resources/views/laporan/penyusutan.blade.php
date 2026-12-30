@@ -19,20 +19,22 @@
     @else
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
             <x-kartu judul="Rekap per bulan" class="xl:col-span-1">
-                <table class="w-full text-sm">
-                    <caption class="sr-only">Rekap penyusutan per bulan</caption>
-                    <thead class="border-b border-garis text-left text-teks-sekunder">
-                        <tr><th scope="col" class="py-2 pr-3">Periode</th><th scope="col" class="py-2 pr-3 text-right">Aset</th><th scope="col" class="py-2 text-right">Penyusutan</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-garis">
-                        @foreach ($data['rekap_periode'] as $bulan => $r)
-                            <tr><td class="py-2 pr-3 angka">{{ $bulan }}</td><td class="py-2 pr-3 text-right angka">{{ $r['jumlah_aset'] }}</td><td class="py-2 text-right"><x-uang :nilai="$r['nilai_sen'] / 100" /></td></tr>
-                        @endforeach
-                    </tbody>
-                    <tfoot class="font-bold">
-                        <tr><th scope="row" colspan="2" class="py-2 pr-3 text-left">Total</th><td class="py-2 text-right"><x-uang :nilai="$data['total']" /></td></tr>
-                    </tfoot>
-                </table>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <caption class="sr-only">Rekap penyusutan per bulan</caption>
+                        <thead class="border-b border-garis text-left text-teks-sekunder">
+                            <tr><th scope="col" class="py-2 pr-3">Periode</th><th scope="col" class="py-2 pr-3 text-right">Aset</th><th scope="col" class="py-2 text-right">Penyusutan</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-garis">
+                            @foreach ($data['rekap_periode'] as $bulan => $r)
+                                <tr><td class="py-2 pr-3 angka">{{ $bulan }}</td><td class="py-2 pr-3 text-right angka">{{ $r['jumlah_aset'] }}</td><td class="py-2 text-right"><x-uang :nilai="$r['nilai_sen'] / 100" /></td></tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot class="font-bold">
+                            <tr><th scope="row" colspan="2" class="py-2 pr-3 text-left">Total</th><td class="py-2 text-right"><x-uang :nilai="$data['total']" /></td></tr>
+                        </tfoot>
+                    </table>
+                </div>
             </x-kartu>
 
             <section class="kartu overflow-hidden xl:col-span-2">

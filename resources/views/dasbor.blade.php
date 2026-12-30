@@ -11,13 +11,13 @@
 
 <x-layouts.app judul="Dashboard" judul-tersembunyi>
     {{-- ================= Banner sapaan ================= --}}
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-aksi to-aksi-tekan px-7 py-6 text-white">
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-aksi to-aksi-tekan px-5 py-5 text-white sm:px-7 sm:py-6">
         <span class="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10" aria-hidden="true"></span>
         <span class="pointer-events-none absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-white/5" aria-hidden="true"></span>
-        <div class="relative flex flex-wrap items-center justify-between gap-5">
+        <div class="relative flex flex-wrap items-center justify-between gap-4 sm:gap-5">
             <div>
                 <p class="flex items-center gap-1.5 text-xs text-white/90"><x-ikon nama="calendar" class="h-4 w-4" /> {{ $tanggal }}</p>
-                <h2 class="mt-1 text-2xl font-bold">{{ $sapaan }}, {{ $namaDepan }}</h2>
+                <h2 class="mt-1 text-xl font-bold sm:text-2xl">{{ $sapaan }}, {{ $namaDepan }}</h2>
                 <p class="mt-1 max-w-xl text-sm text-white/90">
                     @if ($jumlahTugas > 0)
                         Ada <strong class="text-white">{{ $jumlahTugas }} pekerjaan</strong> yang menunggu tindak lanjut hari ini. Mulai dari yang paling mendesak di bawah.
@@ -122,13 +122,13 @@
             @else
                 <ul class="divide-y divide-garis border-t border-garis">
                     @foreach (collect($tugas)->sortByDesc('mendesak')->values() as $i => $t)
-                        <li class="flex items-center gap-4 px-5 py-3.5">
+                        <li class="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:flex-nowrap sm:gap-4 sm:px-5">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $nadaTile($t['nada']) }}"><x-ikon :nama="$t['ikon']" class="h-5 w-5" /></span>
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-semibold"><span class="angka">{{ $t['jumlah'] }}</span> {{ $t['label'] }}</p>
                                 @if ($t['keterangan'])<p class="truncate text-xs text-teks-redup">{{ $t['keterangan'] }}</p>@endif
                             </div>
-                            <a href="{{ $t['url'] }}" class="{{ $i === 0 ? 'tombol-utama' : ($t['nada'] === 'bahaya' ? 'tombol-bahaya' : 'tombol-sekunder') }} w-24">
+                            <a href="{{ $t['url'] }}" class="{{ $i === 0 ? 'tombol-utama' : ($t['nada'] === 'bahaya' ? 'tombol-bahaya' : 'tombol-sekunder') }} shrink-0 sm:w-24">
                                 {{ $t['tombol'] }}<span class="sr-only">: {{ $t['label'] }}</span>
                             </a>
                         </li>
@@ -179,12 +179,14 @@
                 <ul class="-my-2 divide-y divide-garis">
                     @foreach ($jatuhTempo as $p)
                         <li>
-                            <a href="{{ route('transaksi.peminjaman.show', $p) }}" class="flex items-start gap-3 py-2.5 hover:text-aksi">
-                                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $p->sedangTerlambat() ? 'bg-bahaya' : 'bg-informasi' }}" aria-hidden="true"></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-sm font-semibold">{{ $p->aset->first()?->nama }}@if ($p->aset->count() > 1) ×{{ $p->aset->count() }}@endif</span>
-                                    <span class="block text-xs text-teks-redup"><span class="kode text-[11px]">{{ $p->nomor }}</span> · {{ $p->peminjam->nama }} · {{ $p->peminjam->jenis->label() }}</span>
-                                </span>
+                            <a href="{{ route('transaksi.peminjaman.show', $p) }}" class="flex flex-wrap items-start justify-between gap-2 py-2.5 hover:text-aksi sm:flex-nowrap sm:gap-3">
+                                <div class="flex min-w-0 flex-1 items-start gap-3">
+                                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $p->sedangTerlambat() ? 'bg-bahaya' : 'bg-informasi' }}" aria-hidden="true"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate text-sm font-semibold">{{ $p->aset->first()?->nama }}@if ($p->aset->count() > 1) ×{{ $p->aset->count() }}@endif</span>
+                                        <span class="block text-xs text-teks-redup"><span class="kode text-[11px]">{{ $p->nomor }}</span> · {{ $p->peminjam->nama }} · {{ $p->peminjam->jenis->label() }}</span>
+                                    </span>
+                                </div>
                                 @if ($p->sedangTerlambat())
                                     <x-status :tampilan="['label' => 'Terlambat '.$p->hariTerlambat().' hari', 'ikon' => 'exclamation-triangle', 'nada' => 'bahaya']" />
                                 @else
@@ -211,7 +213,7 @@
                     <div class="mt-2 h-2 rounded-full bg-netral-latar" aria-hidden="true">
                         <div class="h-2 rounded-full bg-aksi" style="width: {{ $persen }}%"></div>
                     </div>
-                    <p class="mt-1.5 flex justify-between text-xs text-teks-redup">
+                    <p class="mt-1.5 flex flex-wrap justify-between gap-1 text-xs text-teks-redup">
                         <span>{{ $sd['jumlah_pengadaan'] }} pengadaan berjalan <x-uang :nilai="$sd['terikat']" :sen="false" /></span>
                         <span>{{ str_replace('.', ',', $persen) }}% terikat</span>
                     </p>
@@ -223,9 +225,9 @@
 
         {{-- ================= Jurnal terbaru ================= --}}
         <section class="kartu overflow-hidden xl:col-span-3" aria-labelledby="judul-jurnal">
-            <div class="flex items-start justify-between gap-3 px-5 pb-3 pt-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 px-4 pb-3 pt-4 sm:px-5 sm:pt-5">
                 <div class="flex items-start gap-3">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-aksi-lembut text-aksi"><x-ikon nama="bolt" class="h-5 w-5" /></span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-aksi-lembut text-aksi"><x-ikon nama="bolt" class="h-5 w-5" /></span>
                     <div>
                         <h2 id="judul-jurnal" class="text-base font-bold">Jurnal otomatis terbaru</h2>
                         <p class="text-xs text-teks-redup">Terbentuk sendiri dari transaksi
@@ -239,25 +241,27 @@
                 @endcan
             </div>
             @if ($jurnalTerbaru->isEmpty())
-                <p class="border-t border-garis px-5 py-6 text-sm text-teks-sekunder">Belum ada jurnal. Jurnal terbentuk otomatis saat pengadaan dibayar, perbaikan berbiaya selesai, penyusutan dijalankan, atau penghapusan disetujui.</p>
+                <p class="border-t border-garis px-4 py-6 text-sm text-teks-sekunder sm:px-5">Belum ada jurnal. Jurnal terbentuk otomatis saat pengadaan dibayar, perbaikan berbiaya selesai, penyusutan dijalankan, atau penghapusan disetujui.</p>
             @else
-                <table class="w-full text-sm">
-                    <caption class="sr-only">Jurnal otomatis terbaru</caption>
-                    <thead class="kepala-tabel border-y border-garis text-left">
-                        <tr><th scope="col" class="px-5 py-2.5">No. jurnal</th><th scope="col" class="px-3 py-2.5">Tanggal</th><th scope="col" class="px-3 py-2.5">Dari transaksi</th><th scope="col" class="px-3 py-2.5 text-right">Nilai (Rp)</th><th scope="col" class="px-5 py-2.5">Status</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-garis">
-                        @foreach ($jurnalTerbaru as $j)
-                            <tr>
-                                <td class="px-5 py-3"><a href="{{ route('jurnal.show', $j) }}" class="kode hover:text-aksi">{{ $j->nomor }}</a></td>
-                                <td class="whitespace-nowrap px-3 py-3">{{ $j->tanggal->translatedFormat('d M') }}</td>
-                                <td class="px-3 py-3">{{ $j->jenis->label() }} {{ $j->nomor_sumber }}</td>
-                                <td class="angka px-3 py-3 text-right font-semibold">{{ number_format((float) $j->total_debit, 0, ',', '.') }}</td>
-                                <td class="px-5 py-3"><x-status :tampilan="$j->status" /></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <caption class="sr-only">Jurnal otomatis terbaru</caption>
+                        <thead class="kepala-tabel border-y border-garis text-left">
+                            <tr><th scope="col" class="px-4 py-2.5 sm:px-5">No. jurnal</th><th scope="col" class="px-3 py-2.5">Tanggal</th><th scope="col" class="px-3 py-2.5">Dari transaksi</th><th scope="col" class="px-3 py-2.5 text-right">Nilai (Rp)</th><th scope="col" class="px-4 py-2.5 sm:px-5">Status</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-garis">
+                            @foreach ($jurnalTerbaru as $j)
+                                <tr>
+                                    <td class="whitespace-nowrap px-4 py-3 sm:px-5"><a href="{{ route('jurnal.show', $j) }}" class="kode hover:text-aksi">{{ $j->nomor }}</a></td>
+                                    <td class="whitespace-nowrap px-3 py-3">{{ $j->tanggal->translatedFormat('d M') }}</td>
+                                    <td class="whitespace-nowrap px-3 py-3">{{ $j->jenis->label() }} {{ $j->nomor_sumber }}</td>
+                                    <td class="angka whitespace-nowrap px-3 py-3 text-right font-semibold">{{ number_format((float) $j->total_debit, 0, ',', '.') }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3 sm:px-5"><x-status :tampilan="$j->status" /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @endif
         </section>
     </div>

@@ -18,19 +18,21 @@
                 </tbody>
             </table>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-garis px-5 py-3 text-sm text-teks-sekunder">
-            <form method="GET" class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-garis px-4 py-3 text-sm text-teks-sekunder sm:px-5">
+            <form method="GET" class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <p>Menampilkan <span class="font-semibold text-teks">{{ $data->firstItem() }}–{{ $data->lastItem() }}</span>
                     dari <span class="font-semibold text-teks">{{ number_format($data->total(), 0, ',', '.') }}</span> {{ $satuan }}</p>
                 @foreach (request()->except(['per_halaman', 'page']) as $k => $v)
                     @if (is_string($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
                 @endforeach
-                <label for="per-halaman" class="ml-2">Per halaman</label>
-                <select id="per-halaman" name="per_halaman" class="isian w-20" onchange="this.form.requestSubmit()">
-                    @foreach (config('passetra.pilihan_per_halaman') as $n)
-                        <option value="{{ $n }}" @selected($data->perPage() === $n)>{{ $n }}</option>
-                    @endforeach
-                </select>
+                <div class="flex items-center gap-2 sm:ml-2">
+                    <label for="per-halaman">Per halaman</label>
+                    <select id="per-halaman" name="per_halaman" class="isian w-20" onchange="this.form.requestSubmit()">
+                        @foreach (config('passetra.pilihan_per_halaman') as $n)
+                            <option value="{{ $n }}" @selected($data->perPage() === $n)>{{ $n }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <noscript><button type="submit" class="tombol-sekunder">Terapkan</button></noscript>
             </form>
             {{ $data->onEachSide(1)->links() }}

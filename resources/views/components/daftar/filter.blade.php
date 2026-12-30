@@ -13,7 +13,7 @@
 @endphp
 
 {{-- Panel "Saring data": pencarian + filter berlabel + chip filter aktif. --}}
-<section aria-labelledby="judul-saring" class="kartu p-5">
+<section aria-labelledby="judul-saring" class="kartu p-4 sm:p-5">
     <div class="mb-4 flex items-center gap-2">
         <x-ikon nama="funnel" class="h-4 w-4 text-aksi" />
         <h2 id="judul-saring" class="text-sm font-bold">Saring data</h2>
@@ -28,7 +28,7 @@
         @endforeach
 
         @if ($cari)
-            <div class="min-w-64 flex-1">
+            <div class="w-full sm:min-w-64 sm:flex-1">
                 <label for="isian-cari" class="label">{{ $labelCari }}</label>
                 <div class="relative">
                     <x-ikon nama="magnifying-glass" class="pointer-events-none absolute left-3 top-3 h-5 w-5 text-teks-redup" />

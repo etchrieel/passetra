@@ -28,30 +28,52 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-screen bg-latar font-sans text-teks antialiased">
+<body class="min-h-screen overflow-x-clip bg-latar font-sans text-teks antialiased">
     <a href="#konten-utama"
        class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-permukaan focus:px-4 focus:py-3 focus:font-semibold">
         Lewati ke konten utama
     </a>
 
-    <div class="flex min-h-screen">
-        {{-- ================= Menu samping (merah) ================= --}}
-        <aside class="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-gradient-to-b from-aksi to-aksi-tekan text-white">
-            <a href="{{ route('dasbor') }}" class="flex items-center gap-3 px-5 pb-4 pt-5">
-                @if ($logoPassetra = \App\Support\LogoPassetra::url())
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 shadow-md" aria-hidden="true">
-                        <img src="{{ $logoPassetra }}" alt="" class="h-full w-full object-contain">
-                    </span>
-                @else
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-xl font-black text-aksi shadow-sm" aria-hidden="true">P</span>
-                @endif
-                <span>
-                    <span class="block text-lg font-extrabold tracking-[0.15em]">PASSETRA</span>
-                    <span class="block text-[11px] leading-tight text-white/85">Sistem Manajemen Aset Sekolah</span>
-                </span>
-            </a>
+    <div class="flex min-h-screen" x-data="{ menuBuka: false }"
+         @keydown.escape.window="menuBuka = false"
+         @resize.window="if (window.innerWidth >= 1024) menuBuka = false">
+        {{-- Latar gelap di belakang menu samping saat dibuka di layar kecil --}}
+        <div x-show="menuBuka" x-cloak x-transition.opacity
+             class="fixed inset-0 z-30 bg-black/40 lg:hidden"
+             @click="menuBuka = false" aria-hidden="true"></div>
 
-            <p class="px-5 pb-2 pt-4 text-[11px] font-semibold tracking-widest text-white/80">MENU</p>
+        {{-- ================= Menu samping (merah) ================= --}}
+        <aside id="menu-samping"
+               class="fixed inset-y-0 left-0 z-40 flex h-dvh w-72 max-w-[85vw] shrink-0 -translate-x-full flex-col bg-gradient-to-b from-aksi to-aksi-tekan text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:max-w-none lg:translate-x-0"
+               :class="menuBuka ? 'translate-x-0 shadow-2xl' : '-translate-x-full'">
+            <div class="flex items-center justify-between gap-2 px-5 pb-4 pt-5">
+                <a href="{{ route('dasbor') }}" @click="menuBuka = false" class="flex min-w-0 items-center gap-3">
+                    @if ($logoPassetra = \App\Support\LogoPassetra::url())
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 shadow-md" aria-hidden="true">
+                            <img src="{{ $logoPassetra }}" alt="" class="h-full w-full object-contain">
+                        </span>
+                    @else
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-black text-aksi shadow-sm" aria-hidden="true">P</span>
+                    @endif
+                    <span class="min-w-0">
+                        <span class="block text-lg font-extrabold tracking-[0.15em]">PASSETRA</span>
+                        <span class="block text-[11px] leading-tight text-white/85">Sistem Manajemen Aset Sekolah</span>
+                    </span>
+                </a>
+                <button type="button" @click="menuBuka = false"
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/15 lg:hidden"
+                        aria-label="Tutup menu">
+                    <x-ikon nama="x-mark" class="h-6 w-6" />
+                </button>
+            </div>
+
+            <div class="px-5 pb-2 md:hidden">
+                <span class="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">
+                    <x-ikon nama="calendar" class="h-3.5 w-3.5" /> TA {{ \App\Support\TahunAjaran::label() }}
+                </span>
+            </div>
+
+            <p class="px-5 pb-2 pt-3 text-[11px] font-semibold tracking-widest text-white/80 lg:pt-4">MENU</p>
 
             <nav aria-label="Menu utama" class="flex-1 overflow-y-auto px-3 pb-4">
                 <ul class="space-y-1">
@@ -75,7 +97,7 @@
                                     @foreach ($grup['anak'] as $item)
                                         @php $sedang = $aktif($item['aktif']); @endphp
                                         <li>
-                                            <a href="{{ route($item['route']) }}" @if ($sedang) aria-current="page" @endif
+                                            <a href="{{ route($item['route']) }}" @click="menuBuka = false" @if ($sedang) aria-current="page" @endif
                                                class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm {{ $sedang ? 'bg-white font-semibold text-aksi shadow-sm' : 'text-white/90 hover:bg-white/10 hover:text-white' }}">
                                                 <span class="flex-1 leading-tight">{{ $item['label'] }}</span>
                                                 @if (! empty($item['ai']))
@@ -96,7 +118,7 @@
                         @else
                             @php $sedang = $aktif($grup['aktif']); @endphp
                             <li>
-                                <a href="{{ route($grup['route']) }}" @if ($sedang) aria-current="page" @endif
+                                <a href="{{ route($grup['route']) }}" @click="menuBuka = false" @if ($sedang) aria-current="page" @endif
                                    class="flex min-h-11 items-center gap-3 rounded-xl px-2 text-sm font-semibold {{ $sedang ? 'bg-white text-aksi shadow-sm' : 'hover:bg-white/10' }}">
                                     <span class="flex h-8 w-8 items-center justify-center rounded-lg {{ $sedang ? 'bg-aksi text-white' : 'bg-white/15' }}"><x-ikon :nama="$grup['ikon']" class="h-[18px] w-[18px]" /></span>
                                     {{ $grup['label'] }}
@@ -127,18 +149,24 @@
         {{-- ================= Konten ================= --}}
         <div class="flex min-w-0 flex-1 flex-col">
             {{-- Bilah atas --}}
-            <div class="sticky top-0 z-20 flex items-center gap-4 border-b border-garis bg-permukaan/95 px-8 py-3 backdrop-blur">
-                <form method="GET" action="{{ route('cari') }}" role="search" class="relative w-full max-w-md"
+            <div class="sticky top-0 z-20 flex items-center gap-2 border-b border-garis bg-permukaan/95 px-4 py-3 backdrop-blur sm:gap-4 sm:px-6 lg:px-8">
+                <button type="button" @click="menuBuka = !menuBuka" :aria-expanded="menuBuka.toString()" aria-controls="menu-samping"
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-garis-tegas text-teks hover:bg-latar lg:hidden"
+                        aria-label="Buka menu navigasi">
+                    <x-ikon nama="bars-3" class="h-6 w-6" />
+                </button>
+
+                <form method="GET" action="{{ route('cari') }}" role="search" class="relative min-w-0 flex-1 max-w-md"
                       x-data @keydown.window.slash="if (! ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) { $event.preventDefault(); $refs.cari.focus() }">
                     <label for="cari-global" class="sr-only">Cari aset, nomor transaksi, atau ruangan</label>
                     <x-ikon nama="magnifying-glass" class="pointer-events-none absolute left-3 top-3 h-5 w-5 text-teks-redup" />
                     <input id="cari-global" x-ref="cari" type="search" name="q" value="{{ request()->routeIs('cari') ? request('q') : '' }}"
-                           placeholder="Cari aset, nomor transaksi, atau ruangan…" class="isian border-garis-tegas pl-10 pr-10">
-                    <kbd class="pointer-events-none absolute right-3 top-2.5 rounded border border-garis-tegas bg-latar-tabel px-1.5 text-xs text-teks-redup" aria-hidden="true">/</kbd>
+                           placeholder="Cari aset, transaksi, ruangan…" class="isian border-garis-tegas pl-10 pr-3 sm:pr-10">
+                    <kbd class="pointer-events-none absolute right-3 top-2.5 hidden rounded border border-garis-tegas bg-latar-tabel px-1.5 text-xs text-teks-redup sm:inline-block" aria-hidden="true">/</kbd>
                 </form>
 
-                <div class="ml-auto flex items-center gap-2">
-                    <span class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-garis-tegas px-3 text-xs font-semibold text-teks-sekunder">
+                <div class="ml-auto flex shrink-0 items-center gap-2">
+                    <span class="hidden min-h-9 items-center gap-1.5 rounded-lg border border-garis-tegas px-3 text-xs font-semibold text-teks-sekunder md:inline-flex">
                         <x-ikon nama="calendar" class="h-4 w-4" /> TA {{ \App\Support\TahunAjaran::label() }}
                     </span>
 
@@ -151,7 +179,7 @@
                                 <span class="angka absolute right-1 top-1 min-w-4 rounded-full bg-aksi px-1 text-center text-[10px] font-bold leading-4 text-white" aria-hidden="true">{{ $jumlahTugas > 99 ? '99+' : $jumlahTugas }}</span>
                             @endif
                         </button>
-                        <div id="panel-notifikasi" x-show="buka" x-cloak class="absolute right-0 z-30 mt-2 w-96 rounded-2xl border border-garis bg-permukaan p-2 shadow-xl">
+                        <div id="panel-notifikasi" x-show="buka" x-cloak class="absolute right-0 z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-garis bg-permukaan p-2 shadow-xl">
                             <p class="px-3 pb-2 pt-1 text-sm font-bold">Perlu tindakan</p>
                             @forelse ($tugasMenu as $t)
                                 <a href="{{ $t['url'] }}" class="flex min-h-11 items-start gap-3 rounded-xl px-3 py-2 hover:bg-latar">
@@ -167,7 +195,7 @@
             </div>
 
             {{-- Kepala halaman --}}
-            <header class="px-8 pb-2 pt-6">
+            <header class="px-4 pb-2 pt-5 sm:px-6 lg:px-8 lg:pt-6">
                 @if ($remah !== [])
                     <nav aria-label="Remah roti" class="mb-1.5">
                         <ol class="flex flex-wrap items-center gap-1.5 text-xs text-teks-redup">
@@ -185,9 +213,9 @@
                         </ol>
                     </nav>
                 @endif
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <h1 class="{{ $judulTersembunyi ? 'sr-only' : 'text-[28px] font-bold leading-tight tracking-tight' }}">{{ $judul }}</h1>
+                <div class="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
+                    <div class="min-w-0">
+                        <h1 class="{{ $judulTersembunyi ? 'sr-only' : 'text-2xl font-bold leading-tight tracking-tight sm:text-[28px]' }}">{{ $judul }}</h1>
                         @if ($deskripsi)<p class="mt-1 text-sm text-teks-sekunder">{{ $deskripsi }}</p>@endif
                     </div>
                     @isset($aksi)
@@ -196,7 +224,7 @@
                 </div>
             </header>
 
-            <main id="konten-utama" tabindex="-1" class="flex-1 space-y-6 px-8 pb-10 pt-4">
+            <main id="konten-utama" tabindex="-1" class="flex-1 space-y-5 px-4 pb-10 pt-4 sm:space-y-6 sm:px-6 lg:px-8">
                 <x-notifikasi />
                 {{ $slot }}
             </main>

@@ -27,16 +27,16 @@
     </x-slot:aksi>
 
     {{-- Ringkasan temuan --}}
-    <section class="kartu flex flex-wrap items-center gap-6 p-5" aria-label="Ringkasan rekomendasi">
-        <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-peringatan-latar text-peringatan"><x-ikon nama="sparkles" class="h-6 w-6" /></span>
-        <div class="flex-1">
+    <section class="kartu flex flex-wrap items-center gap-4 p-4 sm:gap-6 sm:p-5" aria-label="Ringkasan rekomendasi">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-peringatan-latar text-peringatan"><x-ikon nama="sparkles" class="h-6 w-6" /></span>
+        <div class="min-w-0 flex-1">
             <p class="font-bold">AI menemukan {{ ($perHasil['disarankan_dihapus'] ?? 0) + ($perHasil['dipertimbangkan'] ?? 0) }} aset yang perlu ditinjau</p>
             <p class="text-xs text-teks-redup">
                 Analisis terakhir: {{ $terakhirDihitung ? \Illuminate\Support\Carbon::parse($terakhirDihitung)->translatedFormat('d M Y, H.i') : 'belum pernah' }}
                 · {{ $jumlahDinilai }} dari {{ $jumlahKandidat }} aset sudah dinilai
             </p>
         </div>
-        <dl class="flex gap-8 text-center">
+        <dl class="flex w-full flex-wrap justify-between gap-4 text-center sm:w-auto sm:gap-8">
             @foreach ($pilihanHasil as $nilai => $label)
                 <div>
                     <dd class="angka text-2xl font-bold {{ $nilai === 'disarankan_dihapus' ? 'text-bahaya' : ($nilai === 'dipertimbangkan' ? 'text-peringatan' : 'text-teks') }}">{{ $perHasil[$nilai] ?? 0 }}</dd>
@@ -79,7 +79,7 @@
                                 </div>
                             @endif
                         </div>
-                        <div class="flex flex-col items-end gap-1">
+                        <div class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-col sm:items-end sm:gap-1">
                             @if (in_array($a->id, $diusulkan, true))
                                 <x-status :tampilan="['label' => 'Sudah diusulkan', 'ikon' => 'paper-airplane', 'nada' => 'informasi']" />
                             @else

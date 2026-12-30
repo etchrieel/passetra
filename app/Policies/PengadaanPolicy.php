@@ -36,7 +36,7 @@ class PengadaanPolicy extends KebijakanDasar
 
     public function delete(User $user, Pengadaan $pengadaan): bool
     {
-        return $this->izin($user, 'hapus') && $pengadaan->status === StatusPengadaan::Draf;
+        return $this->izin($user, 'hapus') && $pengadaan->bolehDihapus();
     }
 
     public function ajukan(User $user, Pengadaan $pengadaan): bool

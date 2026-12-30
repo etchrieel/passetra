@@ -62,7 +62,7 @@
                 <div>
                     <label for="isian-sumber_dana_id" class="label">Dibayar dari @if (is_numeric($biaya) && (float) $biaya > 0)<span class="text-bahaya" aria-hidden="true">*</span>@endif</label>
                     <div class="relative">
-                        <select id="isian-sumber_dana_id" name="sumber_dana_id" wire:model.live="sumber_dana_id" class="isian pr-36"
+                        <select id="isian-sumber_dana_id" name="sumber_dana_id" wire:model.live="sumber_dana_id" class="isian sm:pr-36"
                                 aria-invalid="{{ $errors->has('sumber_dana_id') ? 'true' : 'false' }}" @error('sumber_dana_id') aria-describedby="isian-sumber_dana_id-galat" @enderror>
                             <option value="">— Pilih bila ada biaya —</option>
                             @foreach ($this->pilihanSumberDana as $sd)
@@ -70,7 +70,7 @@
                             @endforeach
                         </select>
                         @if ($dana)
-                            <span class="pointer-events-none absolute right-9 top-2.5 rounded-full bg-berhasil-latar px-2 py-0.5 text-[11px] font-semibold text-berhasil">Saldo <x-uang :nilai="$dana->saldo" :sen="false" /></span>
+                            <span class="mt-1.5 inline-block rounded-full bg-berhasil-latar px-2 py-0.5 text-[11px] font-semibold text-berhasil sm:pointer-events-none sm:absolute sm:right-9 sm:top-2.5 sm:mt-0">Saldo <x-uang :nilai="$dana->saldo" :sen="false" /></span>
                         @endif
                     </div>
                     <x-isian.galat kunci="sumber_dana_id" id="isian-sumber_dana_id" />
@@ -109,7 +109,7 @@
                             <li class="rounded-lg bg-permukaan p-3">
                                 <div class="flex flex-wrap items-end gap-3">
                                     <span class="flex h-6 w-6 items-center justify-center rounded-full bg-aksi-lembut text-xs font-bold text-aksi">1</span>
-                                    <div class="min-w-56 flex-1">
+                                    <div class="w-full sm:min-w-56 sm:flex-1">
                                         <label for="akun-beban" class="text-sm font-semibold">Pakai akun beban pemeliharaan untuk kategori ini</label>
                                         <select id="akun-beban" wire:model="akunBebanDipilih" class="isian mt-1" aria-invalid="{{ $errors->has('akunBebanDipilih') ? 'true' : 'false' }}">
                                             <option value="">— Pilih akun beban —</option>

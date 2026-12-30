@@ -57,6 +57,88 @@ class PenomoranService
     }
 
     /**
+     * Ambil nomor urut terkecil yang belum dipakai pada daftar nomor periode terkait.
+     * Bila nomor terakhir (atau di tengah) baru saja dihapus, nomor tersebut dipakai ulang.
+     *
+     * @param  iterable<int, string>  $nomorTerpakai
+     * @param  array<string, string>  $token
+     */
+    public function berikutnyaTanpaLoncat(
+        string $jenis,
+        ?CarbonInterface $tanggal,
+        iterable $nomorTerpakai,
+        array $token = [],
+    ): string {
+        $konfigurasi = $this->konfigurasi($jenis);
+        $tanggal = $tanggal ? Carbon::instance($tanggal) : Carbon::now();
+        $kunci = $this->kunci($konfigurasi, $tanggal, $token);
+
+        return DB::transaction(function () use ($jenis, $kunci, $konfigurasi, $tanggal, $nomorTerpakai, $token) {
+            Penomoran::query()->createOrFirst(
+                ['jenis' => $jenis, 'kunci' => $kunci],
+                ['nomor_terakhir' => 0]
+            );
+
+            /** @var Penomoran $baris */
+            $baris = Penomoran::query()
+                ->where('jenis', $jenis)
+                ->where('kunci', $kunci)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $urutanTerpakai = $this->kumpulkanUrutan($konfigurasi, $nomorTerpakai);
+            $dipilih = 1;
+            foreach ($urutanTerpakai as $angka) {
+                if ($angka === $dipilih) {
+                    $dipilih++;
+                } elseif ($angka > $dipilih) {
+                    break;
+                }
+            }
+
+            $maks = $urutanTerpakai === [] ? $dipilih : max($dipilih, max($urutanTerpakai));
+            $baris->nomor_terakhir = $maks;
+            $baris->save();
+
+            return $this->format($konfigurasi, $tanggal, $dipilih, $token);
+        });
+    }
+
+    /**
+     * Selaraskan nomor_terakhir di tabel penomoran dengan nomor terbesar yang masih ada
+     * (dipanggil setelah data dihapus agar pencacah tidak melompat).
+     *
+     * @param  iterable<int, string>  $nomorTerpakai
+     * @param  array<string, string>  $token
+     */
+    public function selaraskan(
+        string $jenis,
+        ?CarbonInterface $tanggal,
+        iterable $nomorTerpakai,
+        array $token = [],
+    ): void {
+        $konfigurasi = $this->konfigurasi($jenis);
+        $tanggal = $tanggal ? Carbon::instance($tanggal) : Carbon::now();
+        $kunci = $this->kunci($konfigurasi, $tanggal, $token);
+
+        DB::transaction(function () use ($jenis, $kunci, $konfigurasi, $nomorTerpakai) {
+            $baris = Penomoran::query()
+                ->where('jenis', $jenis)
+                ->where('kunci', $kunci)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $baris) {
+                return;
+            }
+
+            $urutanTerpakai = $this->kumpulkanUrutan($konfigurasi, $nomorTerpakai);
+            $baris->nomor_terakhir = $urutanTerpakai === [] ? 0 : max($urutanTerpakai);
+            $baris->save();
+        });
+    }
+
+    /**
      * Siapkan baris pencacah untuk periode berjalan (dipakai DatabaseSeeder).
      * Idempotent: tidak mengubah nomor_terakhir bila baris sudah ada.
      */
@@ -138,5 +220,40 @@ class PenomoranService
         ], collect($token)->mapWithKeys(fn ($nilai, $nama) => ['{'.$nama.'}' => (string) $nilai])->all());
 
         return strtr((string) $konfigurasi['format'], $pengganti);
+    }
+
+    /**
+     * Ekstrak daftar angka urut unik yang terurut menaik dari nomor-nomor yang sudah ada.
+     *
+     * @param  array<string, mixed>  $konfigurasi
+     * @param  iterable<int, string>  $nomorTerpakai
+     * @return array<int, int>
+     */
+    private function kumpulkanUrutan(array $konfigurasi, iterable $nomorTerpakai): array
+    {
+        $pola = preg_quote((string) $konfigurasi['format'], '/');
+        $pola = strtr($pola, [
+            preg_quote('{PREFIX}', '/') => preg_quote((string) ($konfigurasi['prefix'] ?? ''), '/'),
+            preg_quote('{TAHUN}', '/') => '\d{4}',
+            preg_quote('{BULAN}', '/') => '\d{2}',
+            preg_quote('{ROMAWI}', '/') => '(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)',
+            preg_quote('{KATEGORI}', '/') => '[^\/\.]+',
+            preg_quote('{NOMOR}', '/') => '(?<nomor>\d+)',
+        ]);
+        $regex = '/^'.$pola.'$/';
+
+        $hasil = [];
+        foreach ($nomorTerpakai as $nomor) {
+            if (preg_match($regex, (string) $nomor, $m) && isset($m['nomor'])) {
+                $angka = (int) $m['nomor'];
+                if ($angka > 0) {
+                    $hasil[$angka] = $angka;
+                }
+            }
+        }
+
+        ksort($hasil);
+
+        return array_values($hasil);
     }
 }

@@ -62,25 +62,27 @@
             @endif
 
             <x-kartu judul="Kolom templat">
-                <table class="w-full text-sm">
-                    <caption class="sr-only">Penjelasan kolom templat impor</caption>
-                    <thead class="border-b border-garis text-left text-teks-sekunder">
-                        <tr>
-                            <th scope="col" class="py-2 pr-4">Kolom</th>
-                            <th scope="col" class="py-2 pr-4">Keharusan</th>
-                            <th scope="col" class="py-2">Isi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-garis">
-                        @foreach ($kolom as [$nama, $wajib, $isi])
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <caption class="sr-only">Penjelasan kolom templat impor</caption>
+                        <thead class="border-b border-garis text-left text-teks-sekunder">
                             <tr>
-                                <td class="py-2 pr-4 font-mono">{{ $nama }}</td>
-                                <td class="py-2 pr-4">{{ $wajib }}</td>
-                                <td class="py-2 text-teks-sekunder">{{ $isi }}</td>
+                                <th scope="col" class="py-2 pr-4">Kolom</th>
+                                <th scope="col" class="py-2 pr-4">Keharusan</th>
+                                <th scope="col" class="py-2">Isi</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-garis">
+                            @foreach ($kolom as [$nama, $wajib, $isi])
+                                <tr>
+                                    <td class="py-2 pr-4 font-mono">{{ $nama }}</td>
+                                    <td class="py-2 pr-4">{{ $wajib }}</td>
+                                    <td class="py-2 text-teks-sekunder">{{ $isi }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </x-kartu>
         </div>
     </div>

@@ -154,38 +154,40 @@
         @error('aset_ids')
             <p role="alert" class="mx-5 mb-3 flex gap-2 rounded-lg bg-bahaya-latar px-4 py-3 text-sm text-bahaya"><x-ikon nama="exclamation-circle" class="h-5 w-5 shrink-0" /> {{ $message }}</p>
         @enderror
-        <table class="w-full text-sm">
-            <caption class="sr-only">Aset yang dipinjam</caption>
-            <thead class="kepala-tabel border-y border-garis text-left">
-                <tr>
-                    <th scope="col" class="w-10 px-5 py-2.5">No</th>
-                    <th scope="col" class="px-2 py-2.5">Aset</th>
-                    <th scope="col" class="px-2 py-2.5">Kategori</th>
-                    <th scope="col" class="px-2 py-2.5">Lokasi sekarang</th>
-                    <th scope="col" class="px-2 py-2.5">Ketersediaan</th>
-                    <th scope="col" class="w-12 px-2 py-2.5"><span class="sr-only">Hapus</span></th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-garis">
-                @forelse ($this->asetTerpilih as $i => $a)
-                    <tr wire:key="dipilih-{{ $a->id }}">
-                        <td class="angka px-5 py-3 text-teks-sekunder">{{ $i + 1 }}</td>
-                        <td class="px-2 py-3"><p class="font-semibold">{{ $a->nama }}</p><p class="kode text-[11px] text-teks-redup">{{ $a->kode }}</p></td>
-                        <td class="px-2 py-3">{{ $a->kategori->nama }}</td>
-                        <td class="px-2 py-3">{{ $a->ruangan?->nama ?? '—' }}</td>
-                        <td class="px-2 py-3"><x-status :tampilan="['label' => 'Tersedia', 'ikon' => 'check-circle', 'nada' => 'berhasil']" /></td>
-                        <td class="px-2 py-3">
-                            <button type="button" wire:click="hapusAset({{ $a->id }})" class="flex h-11 w-11 items-center justify-center rounded-lg text-teks-redup hover:bg-sorot hover:text-aksi" aria-label="Hapus {{ $a->kode }} dari daftar">
-                                <x-ikon nama="trash" class="h-5 w-5" />
-                            </button>
-                        </td>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <caption class="sr-only">Aset yang dipinjam</caption>
+                <thead class="kepala-tabel border-y border-garis text-left">
+                    <tr>
+                        <th scope="col" class="w-10 px-5 py-2.5">No</th>
+                        <th scope="col" class="px-2 py-2.5">Aset</th>
+                        <th scope="col" class="px-2 py-2.5">Kategori</th>
+                        <th scope="col" class="px-2 py-2.5">Lokasi sekarang</th>
+                        <th scope="col" class="px-2 py-2.5">Ketersediaan</th>
+                        <th scope="col" class="w-12 px-2 py-2.5"><span class="sr-only">Hapus</span></th>
                     </tr>
-                @empty
-                    <tr><td colspan="6" class="px-5 py-6 text-center text-teks-sekunder">Belum ada aset. Cari dan tambahkan aset di bawah.</td></tr>
-                @endforelse
-            </tbody>
-            <tfoot><tr class="bg-latar-tabel"><td></td><th scope="row" colspan="3" class="px-2 py-3 text-left">Jumlah unit dipinjam</th><td class="angka px-2 py-3 font-bold" colspan="2">{{ count($aset_ids) }}</td></tr></tfoot>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-garis">
+                    @forelse ($this->asetTerpilih as $i => $a)
+                        <tr wire:key="dipilih-{{ $a->id }}">
+                            <td class="angka px-5 py-3 text-teks-sekunder">{{ $i + 1 }}</td>
+                            <td class="px-2 py-3"><p class="font-semibold">{{ $a->nama }}</p><p class="kode text-[11px] text-teks-redup">{{ $a->kode }}</p></td>
+                            <td class="px-2 py-3">{{ $a->kategori->nama }}</td>
+                            <td class="px-2 py-3">{{ $a->ruangan?->nama ?? '—' }}</td>
+                            <td class="px-2 py-3"><x-status :tampilan="['label' => 'Tersedia', 'ikon' => 'check-circle', 'nada' => 'berhasil']" /></td>
+                            <td class="px-2 py-3">
+                                <button type="button" wire:click="hapusAset({{ $a->id }})" class="flex h-11 w-11 items-center justify-center rounded-lg text-teks-redup hover:bg-sorot hover:text-aksi" aria-label="Hapus {{ $a->kode }} dari daftar">
+                                    <x-ikon nama="trash" class="h-5 w-5" />
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-5 py-6 text-center text-teks-sekunder">Belum ada aset. Cari dan tambahkan aset di bawah.</td></tr>
+                    @endforelse
+                </tbody>
+                <tfoot><tr class="bg-latar-tabel"><td></td><th scope="row" colspan="3" class="px-2 py-3 text-left">Jumlah unit dipinjam</th><td class="angka px-2 py-3 font-bold" colspan="2">{{ count($aset_ids) }}</td></tr></tfoot>
+            </table>
+        </div>
 
         <div class="border-t border-garis p-5">
             <label for="cari-aset" class="label">Tambah aset — cari aset tersedia</label>
@@ -197,12 +199,12 @@
                 @if ($this->asetTersedia->isNotEmpty())
                     <ul class="grid grid-cols-1 gap-2 md:grid-cols-2">
                         @foreach ($this->asetTersedia as $a)
-                            <li wire:key="tersedia-{{ $a->id }}" class="flex items-center justify-between gap-3 rounded-xl border border-garis px-3 py-2">
-                                <div>
+                            <li wire:key="tersedia-{{ $a->id }}" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-garis px-3 py-2 sm:flex-nowrap sm:gap-3">
+                                <div class="min-w-0 flex-1">
                                     <p class="text-sm font-semibold">{{ $a->nama }}</p>
                                     <p class="text-xs text-teks-redup"><span class="kode text-[11px]">{{ $a->kode }}</span> · {{ $a->kategori->nama }} · {{ $a->ruangan?->nama ?? 'Tanpa ruangan' }}</p>
                                 </div>
-                                <button type="button" wire:click="tambahAset({{ $a->id }})" class="tombol-bahaya" aria-label="Tambahkan {{ $a->kode }}"><x-ikon nama="plus" class="h-4 w-4" /> Tambah</button>
+                                <button type="button" wire:click="tambahAset({{ $a->id }})" class="tombol-bahaya shrink-0" aria-label="Tambahkan {{ $a->kode }}"><x-ikon nama="plus" class="h-4 w-4" /> Tambah</button>
                             </li>
                         @endforeach
                     </ul>
@@ -225,7 +227,7 @@
                             <p class="mt-6 text-[11px] font-semibold tracking-wider text-teks-sekunder">ASET DI SEKOLAH YANG SERUPA</p>
                             <ul class="mt-2 w-full max-w-xl space-y-2 text-left">
                                 @foreach ($this->asetTidakTersedia as $t)
-                                    <li class="flex items-center justify-between gap-3 rounded-lg border border-garis px-3 py-2">
+                                    <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-garis px-3 py-2 sm:flex-nowrap sm:gap-3">
                                         <span><span class="text-sm font-semibold">{{ $t['aset']->nama }}</span><br><span class="text-xs text-teks-redup"><span class="kode text-[11px]">{{ $t['aset']->kode }}</span> · {{ $t['alasan'] }}</span></span>
                                         <x-status :tampilan="['label' => $t['label'], 'ikon' => 'information-circle', 'nada' => $t['nada']]" />
                                     </li>

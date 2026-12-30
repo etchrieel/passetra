@@ -73,4 +73,10 @@ enum StatusPengadaan: string implements StatusDenganTransisi
     {
         return $this === self::Draf;
     }
+
+    /** Pengadaan boleh dihapus selama belum dikonfirmasi Kepala Sekolah (Draf atau Diajukan). */
+    public function bolehDihapus(): bool
+    {
+        return in_array($this, [self::Draf, self::Diajukan], true);
+    }
 }

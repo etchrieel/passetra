@@ -14,18 +14,20 @@
             <a href="{{ route('transaksi.peminjaman.create') }}" class="tombol-utama"><x-ikon nama="plus" class="h-5 w-5" /> Catat peminjaman</a>
         @endcan
     </x-slot:aksi>
-    <section class="kartu flex flex-wrap items-center gap-6 px-6 py-5" aria-label="Alur peminjaman">
-        <div class="max-w-56">
+    <section class="kartu flex flex-wrap items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5" aria-label="Alur peminjaman">
+        <div class="w-full sm:max-w-56">
             <h2 class="text-base font-bold">Alur peminjaman</h2>
             <p class="text-xs text-teks-sekunder">Satu catatan dari diajukan sampai dikembalikan. Status <strong class="text-bahaya">Terlambat</strong> muncul otomatis bila lewat jatuh tempo.</p>
         </div>
-        <ol class="grid flex-1 grid-cols-4 gap-2 text-center">
+        <ol class="flex w-full flex-col gap-3 text-left sm:grid sm:flex-1 sm:grid-cols-3 sm:gap-2 sm:text-center">
             @foreach ([['Diajukan', 'Sarpras mencatat'], ['Dipinjam', 'Aset diserahkan'], ['Sudah dikembalikan', 'Klik Tandai dikembalikan']] as $i => [$j, $k])
-                <li class="relative flex flex-col items-center">
-                    @unless ($loop->last)<span class="absolute left-1/2 top-4 h-0.5 w-full bg-garis-tegas" aria-hidden="true"></span>@endunless
-                    <span class="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border border-garis-tegas bg-permukaan text-sm font-bold text-teks-sekunder">{{ $i + 1 }}</span>
-                    <span class="mt-2 text-xs font-semibold">{{ $j }}</span>
-                    <span class="text-[11px] text-teks-redup">{{ $k }}</span>
+                <li class="relative flex items-start gap-3 sm:flex-col sm:items-center sm:gap-0">
+                    @unless ($loop->last)<span class="absolute left-4 top-8 -bottom-3 w-0.5 bg-garis-tegas sm:bottom-auto sm:left-1/2 sm:top-4 sm:h-0.5 sm:w-full" aria-hidden="true"></span>@endunless
+                    <span class="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-garis-tegas bg-permukaan text-sm font-bold text-teks-sekunder">{{ $i + 1 }}</span>
+                    <span class="flex flex-col sm:mt-2 sm:items-center">
+                        <span class="text-xs font-semibold">{{ $j }}</span>
+                        <span class="text-[11px] text-teks-redup">{{ $k }}</span>
+                    </span>
                 </li>
             @endforeach
         </ol>
