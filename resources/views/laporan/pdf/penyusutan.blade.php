@@ -3,12 +3,12 @@
 @php $u = fn ($sen) => \App\Support\Uang::format($sen / 100); @endphp
 
 @section('isi')
-    <h2>Rekap per bulan</h2>
+    <h2>Rekap per tahun</h2>
     <table class="data" style="width: 55%;">
-        <thead><tr><th>Periode</th><th class="kanan">Jumlah aset</th><th class="kanan">Penyusutan</th></tr></thead>
+        <thead><tr><th>Tahun</th><th class="kanan">Jumlah aset</th><th class="kanan">Penyusutan</th></tr></thead>
         <tbody>
-            @forelse ($data['rekap_periode'] as $bulan => $r)
-                <tr><td>{{ $bulan }}</td><td class="kanan">{{ $r['jumlah_aset'] }}</td><td class="kanan">{{ $u($r['nilai_sen']) }}</td></tr>
+            @forelse ($data['rekap_periode'] as $tahun => $r)
+                <tr><td>{{ $tahun }}</td><td class="kanan">{{ $r['jumlah_aset'] }}</td><td class="kanan">{{ $u($r['nilai_sen']) }}</td></tr>
             @empty
                 <tr><td colspan="3">Tidak ada penyusutan pada periode ini.</td></tr>
             @endforelse
@@ -19,7 +19,7 @@
     <h2>Rincian per aset</h2>
     <table class="data">
         <thead>
-            <tr><th>Periode</th><th>Kode</th><th>Nama aset</th><th class="kanan">Penyusutan</th><th class="kanan">Akumulasi</th><th class="kanan">Nilai buku</th></tr>
+            <tr><th>Tahun</th><th>Kode</th><th>Nama aset</th><th class="kanan">Penyusutan</th><th class="kanan">Akumulasi</th><th class="kanan">Nilai buku</th></tr>
         </thead>
         <tbody>
             @forelse ($data['kelompok'] as $kategori => $k)

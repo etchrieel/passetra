@@ -2,7 +2,7 @@
     $daftar = [
         ['Nilai aset', 'Nilai perolehan, penyusutan periode, akumulasi, dan nilai buku per kategori.', 'laporan.nilai-aset', 'banknotes', 'Keuangan aset'],
         ['Jurnal umum', 'Seluruh jurnal otomatis yang sudah diposting beserta total debit dan kredit.', 'laporan.jurnal-umum', 'book-open', 'Keuangan aset'],
-        ['Penyusutan', 'Penyusutan garis lurus per aset dan rekap per bulan.', 'laporan.penyusutan', 'arrow-trending-down', 'Keuangan aset'],
+        ['Penyusutan', 'Penyusutan garis lurus per aset dan rekap per tahun.', 'laporan.penyusutan', 'arrow-trending-down', 'Keuangan aset'],
         ['Manajemen aset', 'Dokumen resmi berkop sekolah: ringkasan aset, pengadaan, peminjaman per jenis peminjam, perbaikan, penghapusan; dengan tanda tangan.', 'laporan.manajemen-aset', 'document-check', 'Manajemen'],
     ];
 @endphp

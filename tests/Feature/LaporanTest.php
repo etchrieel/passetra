@@ -32,7 +32,7 @@ class LaporanTest extends TestCase
         $this->seed(DemoSeeder::class);
         $this->sarpras = User::role(Peran::Sarpras->value)->firstOrFail();
         $this->kepsek = User::role(Peran::KepalaSekolah->value)->firstOrFail();
-        $this->rentang = ['dari' => now()->subYears(6)->toDateString(), 'sampai' => now()->toDateString()];
+        $this->rentang = ['dari' => now()->subYears(6)->toDateString(), 'sampai' => now()->endOfYear()->toDateString()]; // penyusutan tahunan dicatat per 31 Desember
     }
 
     public function test_tampilan_layar_semua_laporan(): void

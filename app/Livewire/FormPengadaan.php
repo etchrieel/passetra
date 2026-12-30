@@ -71,7 +71,7 @@ class FormPengadaan extends Component
                 'spesifikasi' => (string) $d->spesifikasi,
                 'jumlah' => (string) $d->jumlah,
                 'harga_satuan' => (string) $d->harga_satuan,
-                'umur_ekonomis_bulan' => (string) ($d->umur_ekonomis_bulan ?? ''),
+                'umur_ekonomis_tahun' => $d->umur_ekonomis_bulan ? (string) (int) round($d->umur_ekonomis_bulan / 12) : '',
                 'nilai_residu_satuan' => (string) $d->nilai_residu_satuan,
             ])->all();
         }
@@ -86,6 +86,18 @@ class FormPengadaan extends Component
     public function tambahBaris(): void
     {
         $this->baris[] = $this->barisKosong();
+    }
+
+    /** Kategori dipilih → umur ekonomis kosong diisi default kategori (isian wajib bila disusutkan). */
+    public function updatedBaris(mixed $nilai, string $kunci): void
+    {
+        if (! preg_match('/^(\d+)\.kategori_aset_id$/', $kunci, $m)) {
+            return;
+        }
+        $kategori = KategoriAset::query()->find((int) $nilai);
+        if ($kategori?->disusutkan && $kategori->umur_ekonomis_bulan && ($this->baris[$m[1]]['umur_ekonomis_tahun'] ?? '') === '') {
+            $this->baris[$m[1]]['umur_ekonomis_tahun'] = (string) (int) round($kategori->umur_ekonomis_bulan / 12);
+        }
     }
 
     public function hapusBaris(int $indeks): void
@@ -249,7 +261,7 @@ class FormPengadaan extends Component
             'spesifikasi' => '',
             'jumlah' => '1',
             'harga_satuan' => '',
-            'umur_ekonomis_bulan' => '',
+            'umur_ekonomis_tahun' => '',
             'nilai_residu_satuan' => '0',
         ];
     }

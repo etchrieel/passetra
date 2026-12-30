@@ -68,7 +68,7 @@
 
                     <div>
                         <label for="isian-tanggal_pinjam" class="label">Tanggal pinjam <span class="text-bahaya" aria-hidden="true">*</span></label>
-                        <input id="isian-tanggal_pinjam" type="date" name="tanggal_pinjam" wire:model.live="tanggal_pinjam" class="isian" required
+                        <input id="isian-tanggal_pinjam" type="date" name="tanggal_pinjam" wire:model.live="tanggal_pinjam" class="isian" required min="{{ now()->toDateString() }}"
                                aria-invalid="{{ $errors->has('tanggal_pinjam') ? 'true' : 'false' }}">
                         <x-isian.galat kunci="tanggal_pinjam" id="isian-tanggal_pinjam" />
                     </div>

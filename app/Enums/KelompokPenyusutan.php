@@ -7,8 +7,8 @@ namespace App\Enums;
  * PMK 72/2023). PASSETRA memakai METODE GARIS LURUS; tarif saldo menurun
  * hanya ditampilkan sebagai informasi.
  *
- * Masa manfaat menentukan umur ekonomis aset (dalam bulan), sehingga
- * penyusutan per bulan = (nilai perolehan − nilai residu) ÷ umur bulan.
+ * Masa manfaat menentukan umur ekonomis aset (disimpan dalam bulan), sehingga
+ * penyusutan per tahun = (nilai perolehan − nilai residu) ÷ masa manfaat (tahun).
  */
 enum KelompokPenyusutan: string
 {

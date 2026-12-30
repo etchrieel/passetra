@@ -13,7 +13,7 @@
                                          :status="['tersedia', 'dipinjam', 'rusak_berat']" />
                 </div>
                 <x-isian.teks nama="tanggal_lapor" label="Tanggal lapor" tipe="date" :nilai="$perbaikan->tanggal_lapor" wajib />
-                <x-isian.teks nama="pelapor" label="Pelapor" :nilai="$perbaikan->pelapor" petunjuk="Teks bebas, mis. nama guru atau siswa yang melapor." />
+                <x-isian.teks nama="pelapor" label="Pelapor" wajib :nilai="$perbaikan->pelapor" petunjuk="Teks bebas, mis. nama guru atau siswa yang melapor." />
                 <x-isian.area nama="keluhan" label="Keluhan / kerusakan" :nilai="$perbaikan->keluhan" wajib class="md:col-span-2" />
             </div>
         </x-kartu>

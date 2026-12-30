@@ -38,7 +38,7 @@ final class HasilPenyusutan
 
     public function ringkasan(): string
     {
-        $teks = "Penyusutan periode {$this->periode}: {$this->diproses} aset disusutkan, total ".Uang::format($this->total()).'.';
+        $teks = "Penyusutan tahun {$this->periode}: {$this->diproses} aset disusutkan, total ".Uang::format($this->total()).'.';
 
         if ($this->sudahAda > 0) {
             $teks .= " {$this->sudahAda} aset sudah disusutkan sebelumnya (tidak diulang).";

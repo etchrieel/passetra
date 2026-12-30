@@ -55,7 +55,15 @@ class AsetController extends Controller
             'aset' => $aset,
             'peminjaman' => $aset->peminjaman()->with('peminjam')->latest('tanggal_pinjam')->limit(20)->get(),
             'perbaikan' => $aset->perbaikan()->latest('tanggal_lapor')->limit(20)->get(),
-            'penyusutan' => $aset->penyusutan()->orderByDesc('periode')->limit(24)->get(),
+            // Riwayat per tahun; baris bulanan lama (YYYY-MM) digabung ke tahunnya.
+            'penyusutan' => $aset->penyusutan()->orderBy('tanggal')->orderBy('id')->get()
+                ->groupBy(fn ($p) => substr($p->periode, 0, 4))
+                ->map(fn ($baris, $tahun) => [
+                    'tahun' => (string) $tahun,
+                    'nilai' => $baris->sum('nilai'),
+                    'akumulasi_sesudah' => $baris->last()->akumulasi_sesudah,
+                    'nilai_buku_sesudah' => $baris->last()->nilai_buku_sesudah,
+                ])->sortKeysDesc()->values(),
             'penghapusan' => $aset->penghapusan()->latest()->get(),
         ]);
     }

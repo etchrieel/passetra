@@ -61,13 +61,9 @@ class AsetFactory extends Factory
                 return;
             }
 
-            $bulan = (int) $aset->tanggal_perolehan->copy()->startOfMonth()
-                ->diffInMonths($aset->tanggal_saldo_awal->copy()->startOfMonth());
-            $bulan = max(0, min($bulan, (int) $aset->umur_ekonomis_bulan));
-
-            $aset->akumulasi_penyusutan_awal = min(
-                round($aset->penyusutanPerBulan() * $bulan, 2),
-                $aset->nilaiTersusutkan()
+            $aset->akumulasi_penyusutan_awal = Aset::hitungAkumulasiAwal(
+                $aset->nilai_perolehan, $aset->nilai_residu, (int) $aset->umur_ekonomis_bulan,
+                $aset->tanggal_perolehan, $aset->tanggal_saldo_awal,
             );
         });
     }

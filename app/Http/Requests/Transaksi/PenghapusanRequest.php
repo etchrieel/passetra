@@ -17,13 +17,18 @@ class PenghapusanRequest extends PermintaanForm
 
     public function rules(): array
     {
+        $lama = $this->route('penghapusan');
+        // Tanggal usul harus hari ini: tidak boleh sebelum maupun sesudahnya. Saat mengubah
+        // usulan lama, tanggal yang tidak diganti tetap diterima walau sudah lewat.
+        $tanggalTetap = $lama?->tanggal_usul && $lama->tanggal_usul->toDateString() === (string) $this->input('tanggal_usul');
+
         $aturan = [
-            'tanggal_usul' => ['required', 'date', 'before_or_equal:today'],
+            'tanggal_usul' => array_merge(['required', 'date'], $tanggalTetap ? [] : ['after_or_equal:today', 'before_or_equal:today']),
             'alasan' => ['required', 'string', 'min:5', 'max:2000'],
             'rekomendasi_penghapusan_id' => ['nullable', 'integer', Rule::exists('rekomendasi_penghapusan', 'id')],
         ];
 
-        if (! $this->route('penghapusan')) {
+        if (! $lama) {
             $aturan['aset_id'] = ['required', 'integer', Rule::exists('aset', 'id')];
         }
 
@@ -43,6 +48,8 @@ class PenghapusanRequest extends PermintaanForm
     protected function pesanKhusus(): array
     {
         return [
+            'tanggal_usul.after_or_equal' => 'Tanggal usul tidak boleh sebelum tanggal hari ini ('.now()->format('d-m-Y').'). Pilih tanggal hari ini.',
+            'tanggal_usul.before_or_equal' => 'Tanggal usul tidak boleh melewati tanggal hari ini ('.now()->format('d-m-Y').'). Pilih tanggal hari ini.',
             'alasan.min' => 'Alasan penghapusan terlalu singkat. Jelaskan alasannya minimal 5 karakter.',
         ];
     }

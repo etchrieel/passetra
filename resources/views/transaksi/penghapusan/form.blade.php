@@ -17,7 +17,7 @@
                         <x-rincian :data="['Aset' => $aset->kode.' – '.$aset->nama]" />
                     @endif
                 </div>
-                <x-isian.teks nama="tanggal_usul" label="Tanggal usul" tipe="date" :nilai="$penghapusan->tanggal_usul" wajib />
+                <x-isian.teks nama="tanggal_usul" label="Tanggal usul" tipe="date" :nilai="$penghapusan->tanggal_usul" min="{{ now()->toDateString() }}" wajib />
                 <x-isian.area nama="alasan" label="Alasan penghapusan" :nilai="$penghapusan->alasan" wajib class="md:col-span-2" />
             </div>
         </x-kartu>

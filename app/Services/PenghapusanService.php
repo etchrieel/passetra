@@ -103,8 +103,7 @@ class PenghapusanService
                 );
             }
 
-            $periode = $tanggal->format('Y-m');
-            $akumulasiSen = Uang::keSen($aset->akumulasiPenyusutan($periode));
+            $akumulasiSen = Uang::keSen($aset->akumulasiPenyusutan($tanggal->toDateString()));
             $perolehanSen = Uang::keSen($aset->nilai_perolehan);
 
             $penghapusan->transisiKe(StatusPenghapusan::Disetujui, [

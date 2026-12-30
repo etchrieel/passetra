@@ -8,7 +8,7 @@
 
         <x-kartu judul="Data akun">
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <x-isian.teks nama="kode" label="Kode akun" :nilai="$akun->kode" wajib petunjuk="Sesuai bagan akun sekolah, mis. 1-1101." />
+                <x-isian.teks nama="kode" label="Kode akun" :nilai="$akun->kode" wajib petunjuk="Sesuai bagan akun sekolah: angka dipisah tanda hubung, tanpa spasi/huruf, maksimal 30 karakter. Contoh: 1-1300." maxlength="30" inputmode="numeric" pattern="[0-9]+(-[0-9]+)*" />
                 <x-isian.teks nama="nama" label="Nama akun" :nilai="$akun->nama" wajib />
                 <x-isian.pilihan nama="tipe" label="Tipe akun" :pilihan="\App\Enums\TipeAkun::pilihan()" :nilai="$akun->tipe" wajib />
                 <x-isian.pilihan nama="saldo_normal" label="Saldo normal" :pilihan="\App\Enums\SaldoNormal::pilihan()" :nilai="$akun->saldo_normal"

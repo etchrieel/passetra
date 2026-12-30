@@ -62,16 +62,23 @@ class Penyusutan extends Model
         return $query->where('periode', $periode);
     }
 
-    public function scopeAntaraPeriode(Builder $query, ?string $dari, ?string $sampai): Builder
+    /** Semua penyusutan satu tahun: baris tahunan + baris bulanan lama (YYYY-MM) tahun itu. */
+    public function scopeTahun(Builder $query, string $tahun): Builder
     {
-        return $query
-            ->when($dari, fn (Builder $q) => $q->where('periode', '>=', $dari))
-            ->when($sampai, fn (Builder $q) => $q->where('periode', '<=', $sampai));
+        return $query->where(fn (Builder $q) => $q->where('periode', $tahun)->orWhere('periode', 'like', $tahun.'-%'));
     }
 
-    /** Validasi format periode YYYY-MM. */
+/** Penyusutan yang dicatat (kolom tanggal) dalam rentang tanggal. */
+    public function scopeAntaraTanggal(Builder $query, ?string $dari, ?string $sampai): Builder
+    {
+        return $query
+            ->when($dari, fn (Builder $q) => $q->whereDate('tanggal', '>=', $dari))
+            ->when($sampai, fn (Builder $q) => $q->whereDate('tanggal', '<=', $sampai));
+    }
+
+    /** Periode penyusutan yang dapat dijalankan: tahun 4 angka, mis. 2026. */
     public static function periodeSah(string $periode): bool
     {
-        return (bool) preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periode);
+        return (bool) preg_match('/^\d{4}$/', $periode);
     }
 }

@@ -102,23 +102,23 @@ class LaporanExcel implements WithMultipleSheets
         }
 
         $rekap = [];
-        foreach ($data['rekap_periode'] as $periodeBulan => $r) {
-            $rekap[] = [$periodeBulan, $r['jumlah_aset'], self::angka($r['nilai_sen'])];
+        foreach ($data['rekap_periode'] as $tahun => $r) {
+            $rekap[] = [$tahun, $r['jumlah_aset'], self::angka($r['nilai_sen'])];
         }
 
         return new self([
             new TabelExcel(
                 'Penyusutan',
                 self::kepala('Laporan Penyusutan Aset', $periode),
-                ['Periode', 'Kode', 'Nama aset', 'Kategori', 'Penyusutan', 'Akumulasi', 'Nilai buku'],
+                ['Tahun', 'Kode', 'Nama aset', 'Kategori', 'Penyusutan', 'Akumulasi', 'Nilai buku'],
                 $baris,
                 [4, 5, 6],
                 [['', '', 'TOTAL', '', (float) $data['total'], null, null]],
             ),
             new TabelExcel(
-                'Rekap per periode',
-                self::kepala('Rekap Penyusutan per Periode', $periode),
-                ['Periode', 'Jumlah aset', 'Total penyusutan'],
+                'Rekap per tahun',
+                self::kepala('Rekap Penyusutan per Tahun', $periode),
+                ['Tahun', 'Jumlah aset', 'Total penyusutan'],
                 $rekap,
                 [2],
                 [['TOTAL', null, (float) $data['total']]],

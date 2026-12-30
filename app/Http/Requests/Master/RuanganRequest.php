@@ -22,9 +22,9 @@ class RuanganRequest extends PermintaanForm
         return [
             'kode' => ['required', 'string', 'max:30', Rule::unique('ruangan', 'kode')->ignore($ruangan?->id)],
             'nama' => ['required', 'string', 'max:150'],
-            'gedung' => ['nullable', 'string', 'max:100'],
-            'lantai' => ['nullable', 'string', 'max:20'],
-            'penanggung_jawab' => ['nullable', 'string', 'max:150'],
+            'gedung' => ['required', 'string', 'max:100'],
+            'lantai' => ['required', 'string', 'max:20'],
+            'penanggung_jawab' => ['required', 'string', 'max:150'],
             'keterangan' => ['nullable', 'string', 'max:1000'],
             'aktif' => ['boolean'],
         ];
@@ -36,6 +36,8 @@ class RuanganRequest extends PermintaanForm
             'kode' => 'kode ruangan',
             'nama' => 'nama ruangan',
             'penanggung_jawab' => 'penanggung jawab',
+            'gedung' => 'gedung',
+            'lantai' => 'lantai',
         ];
     }
 

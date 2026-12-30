@@ -101,8 +101,11 @@ class KategoriAsetController extends Controller
         return $this->berhasil('master.kategori-aset.index', [], "Kategori {$kategoriAset->nama} dihapus.");
     }
 
-    private function pilihanAkun()
+    /** @return array<string, \Illuminate\Support\Collection<int, Akun>> kolom akun → akun aktif yang sesuai jenisnya */
+    private function pilihanAkun(): array
     {
-        return Akun::query()->aktif()->orderBy('kode')->get();
+        return collect(KategoriAset::JENIS_AKUN)
+            ->map(fn ($jenis, string $kolom) => Akun::query()->aktif()->untukKolomKategori($kolom)->orderBy('kode')->get())
+            ->all();
     }
 }

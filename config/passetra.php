@@ -143,14 +143,14 @@ return [
     |--------------------------------------------------------------------------
     */
     'penyusutan' => [
-        // DITETAPKAN SEKOLAH: penyusutan dimulai bulan setelah perolehan.
-        // Pilihan lain: 'bulan_perolehan'.
-        'mulai' => 'bulan_berikutnya',
-        // Tanggal & jam command terjadwal `passetra:penyusutan` berjalan
-        // (memproses bulan sebelumnya).
+        // DITETAPKAN SEKOLAH: penyusutan per tahun, penuh mulai tahun setelah
+        // tahun perolehan (tahun perolehan tidak disusutkan).
+        // DITETAPKAN SEKOLAH: penyusutan diproses & dijurnal setahun sekali.
+        // Tanggal (di bulan Januari) & jam command terjadwal `passetra:penyusutan`
+        // berjalan untuk memproses tahun sebelumnya.
         'jadwal_tanggal' => 1,
         'jadwal_jam' => '01:00',
-        // Pembulatan nilai penyusutan per bulan (angka di belakang koma).
+        // Pembulatan nilai penyusutan per tahun (angka di belakang koma).
         'presisi' => 2,
     ],
 

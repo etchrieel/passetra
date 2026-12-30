@@ -46,8 +46,8 @@
             <x-rincian-item label="Nilai residu"><x-uang :nilai="$aset->nilai_residu" /></x-rincian-item>
             @php $kelompokAset = $aset->kelompok_penyusutan ?? \App\Enums\KelompokPenyusutan::dariUmur($aset->umur_ekonomis_bulan); @endphp
             <x-rincian-item label="Kategori penyusutan">{{ $kelompokAset?->label() ?? 'Lainnya' }}</x-rincian-item>
-            <x-rincian-item label="Masa manfaat">{{ $aset->umur_ekonomis_bulan > 0 ? $aset->umur_ekonomis_bulan.' bulan ('.round($aset->umur_ekonomis_bulan / 12, 1).' tahun)' : 'Tidak disusutkan' }}</x-rincian-item>
-            <x-rincian-item label="Penyusutan per bulan"><x-uang :nilai="$aset->penyusutanPerBulan()" /></x-rincian-item>
+            <x-rincian-item label="Masa manfaat">{{ $aset->umur_ekonomis_bulan > 0 ? str_replace('.', ',', (string) $aset->umurEkonomisTahun()).' tahun' : 'Tidak disusutkan' }}</x-rincian-item>
+            <x-rincian-item label="Penyusutan per tahun"><x-uang :nilai="$aset->penyusutanPerTahun()" /></x-rincian-item>
             <x-rincian-item label="Akumulasi penyusutan"><x-uang :nilai="$aset->akumulasiPenyusutan()" /></x-rincian-item>
             <x-rincian-item label="Nilai buku"><x-uang :nilai="$aset->nilaiBuku()" /></x-rincian-item>
             @if ($aset->asal === \App\Enums\AsalAset::SaldoAwal)
@@ -97,16 +97,16 @@
         </x-kartu>
     </div>
 
-    <x-kartu judul="Penyusutan (24 periode terakhir)">
+    <x-kartu judul="Riwayat penyusutan per tahun">
         @if ($penyusutan->isEmpty())
-            <p class="text-sm text-teks-sekunder">Belum ada penyusutan. Penyusutan dimulai periode {{ $aset->periodeMulaiPenyusutan() }}.</p>
+            <p class="text-sm text-teks-sekunder">Belum ada penyusutan. Penyusutan dimulai tahun {{ $aset->tahunMulaiPenyusutan() }} dan dijurnal setiap 31 Desember.</p>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <caption class="sr-only">Riwayat penyusutan {{ $aset->kode }}</caption>
                     <thead class="border-b border-garis text-left text-teks-sekunder">
                         <tr>
-                            <th scope="col" class="py-2 pr-4">Periode</th>
+                            <th scope="col" class="py-2 pr-4">Tahun</th>
                             <th scope="col" class="py-2 pr-4 text-right">Penyusutan</th>
                             <th scope="col" class="py-2 pr-4 text-right">Akumulasi</th>
                             <th scope="col" class="py-2 text-right">Nilai buku</th>
@@ -115,10 +115,10 @@
                     <tbody class="divide-y divide-garis">
                         @foreach ($penyusutan as $p)
                             <tr>
-                                <td class="py-2 pr-4 angka">{{ $p->periode }}</td>
-                                <td class="py-2 pr-4 text-right"><x-uang :nilai="$p->nilai" /></td>
-                                <td class="py-2 pr-4 text-right"><x-uang :nilai="$p->akumulasi_sesudah" /></td>
-                                <td class="py-2 text-right"><x-uang :nilai="$p->nilai_buku_sesudah" /></td>
+                                <td class="py-2 pr-4 angka">{{ $p['tahun'] }}</td>
+                                <td class="py-2 pr-4 text-right"><x-uang :nilai="$p['nilai']" /></td>
+                                <td class="py-2 pr-4 text-right"><x-uang :nilai="$p['akumulasi_sesudah']" /></td>
+                                <td class="py-2 text-right"><x-uang :nilai="$p['nilai_buku_sesudah']" /></td>
                             </tr>
                         @endforeach
                     </tbody>
